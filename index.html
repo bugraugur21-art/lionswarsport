@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lions War — Spor & Vücut Takip Paneli</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cinzel:wght@700;900&display=swap');
+
+        :root {
+            --bg-main: #090c12;
+            --bg-card: #111724;
+            --bg-soft: #172033;
+            --border-subtle: rgba(148, 163, 184, 0.16);
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: radial-gradient(circle at top, #121b2e 0%, var(--bg-main) 60%);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .glass-card {
+            background: linear-gradient(180deg, rgba(23, 32, 51, 0.86) 0%, rgba(15, 22, 36, 0.94) 100%);
+            border: 1px solid var(--border-subtle);
+            border-radius: 1rem;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+        }
+
+        /* GİRİŞ: KABARTMALI ALTIN ASLAN MÜHRÜ */
+        #lion-intro {
+            position: fixed; inset: 0; z-index: 9999;
+            --sz: clamp(220px, 36vmin, 300px);
+            background: radial-gradient(circle at 50% 45%, #1c1610 0%, #0a0b0e 60%, #040507 100%);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 2.75rem; overflow: hidden;
+            transition: opacity 0.8s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.8s;
+        }
+        #lion-intro.intro-exit { opacity: 0; transform: scale(1.12); visibility: hidden; pointer-events: none; }
+        .intro-spotlight { position: absolute; inset: -20%; background: radial-gradient(circle at 50% 45%, rgba(245, 158, 11, 0.14) 0%, transparent 55%); pointer-events: none; }
+        .intro-particles { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+        .seal-wrapper { position: relative; z-index: 3; width: var(--sz); height: var(--sz); }
+        .burst-glow {
+            position: absolute; inset: 0; border-radius: 50%; z-index: 1; pointer-events: none;
+            background: radial-gradient(circle, rgba(254, 240, 138, 0.95) 0%, rgba(245, 158, 11, 0.75) 30%, rgba(217, 119, 6, 0.25) 60%, transparent 78%);
+            filter: blur(18px); opacity: 0; transform: scale(0.4);
+            transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.3s, opacity 0.7s ease 0.3s;
+        }
+        #lion-intro.unlocking .burst-glow { opacity: 1; transform: scale(4.2); }
+        .sun-rays {
+            position: absolute; inset: -50%; border-radius: 50%; z-index: 1; pointer-events: none;
+            background: repeating-conic-gradient(from 0deg, rgba(251, 191, 36, 0.35) 0deg 8deg, transparent 8deg 24deg);
+            -webkit-mask-image: radial-gradient(circle, transparent 18%, #000 32%, transparent 72%);
+            mask-image: radial-gradient(circle, transparent 18%, #000 32%, transparent 72%);
+            opacity: 0; transform: scale(0.5) rotate(0deg);
+            transition: opacity 0.55s ease 0.35s, transform 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.3s;
+        }
+        #lion-intro.unlocking .sun-rays { opacity: 1; transform: scale(1.25) rotate(50deg); }
+
+        .seal-box {
+            position: absolute; inset: 0; z-index: 3;
+            filter: drop-shadow(0 24px 28px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 28px rgba(212, 175, 55, 0.28));
+            transition: filter 0.35s ease;
+        }
+        .seal-box:hover { filter: drop-shadow(0 28px 34px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 54px rgba(245, 190, 40, 0.55)); }
+        .seal-ring {
+            position: absolute; inset: -14px; border-radius: 50%; pointer-events: none;
+            border: 2px dashed rgba(212, 175, 55, 0.55);
+            transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.4s ease;
+        }
+        #lion-intro.unlocking .seal-ring { transform: rotate(140deg) scale(1.18); border-color: #fef08a; }
+
+        .lion-seal-btn {
+            position: absolute; inset: 0; padding: 0; border: 0; background: none; border-radius: 50%;
+            cursor: pointer; perspective: 900px; -webkit-tap-highlight-color: transparent;
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .lion-seal-btn:hover { transform: scale(1.04); }
+        .lion-seal-btn:active { transform: scale(0.97); }
+        .lion-seal-btn:focus-visible { outline: 2px solid #fde047; outline-offset: 12px; }
+
+        .half {
+            position: absolute; inset: 0; display: block; will-change: transform;
+            backface-visibility: hidden; -webkit-backface-visibility: hidden;
+            transition: transform 1.05s cubic-bezier(0.5, 0, 0.15, 1) 0.3s, opacity 0.45s ease 0.95s, filter 0.35s ease;
+        }
+        .half svg { display: block; width: 100%; height: 100%; }
+        .half-l { clip-path: inset(0 50% 0 0); transform-origin: 0% 50%; }
+        .half-r { clip-path: inset(0 0 0 50%); transform-origin: 100% 50%; }
+        #lion-intro.unlocking .half { filter: brightness(1.35); opacity: 0; }
+        #lion-intro.unlocking .half-l { transform: rotateY(-86deg); }
+        #lion-intro.unlocking .half-r { transform: rotateY(86deg); }
+
+        .seal-light {
+            position: absolute; inset: 0; border-radius: 50%; opacity: 0; transform: scale(0.2);
+            background: radial-gradient(circle, #fffbe0 0%, #fde68a 28%, #f59e0b 58%, rgba(217, 119, 6, 0) 72%);
+            transition: transform 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.3s, opacity 0.4s ease 0.3s;
+        }
+        #lion-intro.unlocking .seal-light { opacity: 1; transform: scale(1.15); }
+        .seal-beam {
+            position: absolute; left: 50%; top: -60%; width: 3px; height: 220%; opacity: 0;
+            background: linear-gradient(180deg, transparent, #fff8d0 35%, #fff8d0 65%, transparent);
+            transform: translateX(-50%) scaleX(0);
+            transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.3s, opacity 0.9s ease 0.3s;
+        }
+        #lion-intro.unlocking .seal-beam { opacity: 0.9; transform: translateX(-50%) scaleX(26); }
+
+        .intro-text { text-align: center; z-index: 3; padding: 0 1rem; transition: opacity 0.5s ease, transform 0.5s ease; }
+        #lion-intro.unlocking .intro-text { opacity: 0; transform: translateY(14px); }
+        .intro-title {
+            font-family: 'Cinzel', serif; letter-spacing: 0.24em;
+            background: linear-gradient(180deg, #fff6cc 0%, #f5c953 45%, #a97318 85%, #694309 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 22px rgba(212, 175, 55, 0.45));
+        }
+        .intro-hint { animation: hintPulse 2.2s ease-in-out infinite; }
+        @keyframes hintPulse { 0%, 100% { opacity: 0.55; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-2px); } }
+        @media (prefers-reduced-motion: reduce) {
+            .intro-hint { animation: none; }
+            .half, .seal-ring, .seal-light, .seal-beam, .burst-glow, .sun-rays, .intro-text { transition-duration: 0.01s !important; transition-delay: 0s !important; }
+        }
+
+        /* 3D dönebilen anatomi sahnesi */
+        .anatomy-stage {
+            perspective: 1200px;
+        }
+
+        .anatomy-spinner {
+            transform-style: preserve-3d;
+            transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+            cursor: grab;
+            user-select: none;
+            touch-action: none;
+        }
+
+        .anatomy-spinner:active {
+            cursor: grabbing;
+        }
+
+        .anatomy-face {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+
+        .anatomy-back {
+            transform: rotateY(180deg);
+        }
+
+        .muscle-group {
+            cursor: pointer;
+            transition: filter 0.18s ease, opacity 0.18s ease;
+        }
+
+        .muscle-group:hover,
+        .muscle-group.active {
+            filter: brightness(1.32) drop-shadow(0 0 8px rgba(248, 113, 113, 0.7));
+        }
+
+        /* Gerçek WebGL anatomi görünümü */
+        #anatomy-canvas { display:block; touch-action:none; cursor:grab; }
+        #anatomy-canvas:active { cursor:grabbing; }
+        #anatomy-search-results button { display:block; width:100%; text-align:left; padding:7px 10px; color:#cbd5e1; font-size:11px; }
+        #anatomy-search-results button:hover { background:#1e293b; color:#fff; }
+        #muscle-info-bar { min-height:76px; }
+
+        /* Yazdırma / PDF görünümü */
+        @media print {
+            #lion-intro { display: none !important; }
+            body {
+                background: #ffffff !important;
+                color: #0f172a !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .glass-card {
+                background: #ffffff !important;
+                color: #0f172a !important;
+                border: 1px solid #cbd5e1 !important;
+                box-shadow: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="p-3 sm:p-5 lg:p-6">
+    <!-- GİRİŞ: KABARTMALI ALTIN ASLAN MÜHRÜ -->
+    <div id="lion-intro" role="dialog" aria-label="Lions War giriş mührü">
+        <div class="intro-spotlight"></div>
+        <canvas id="intro-particles-canvas" class="intro-particles"></canvas>
+
+        <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+            <defs>
+                <linearGradient id="gRim" x1=".15" y1=".08" x2=".85" y2=".95"><stop offset="0" stop-color="#fff1b0"/><stop offset=".28" stop-color="#e0b645"/><stop offset=".6" stop-color="#8a5a14"/><stop offset=".85" stop-color="#3b2507"/><stop offset="1" stop-color="#b88a2a"/></linearGradient>
+                <linearGradient id="gRim2" x1=".85" y1=".95" x2=".15" y2=".08"><stop offset="0" stop-color="#f2cf6a"/><stop offset=".5" stop-color="#8a5a14"/><stop offset="1" stop-color="#3b2507"/></linearGradient>
+                <radialGradient id="gField" cx=".4" cy=".32" r=".8"><stop offset="0" stop-color="#6b4510"/><stop offset=".6" stop-color="#3a2307"/><stop offset="1" stop-color="#1c1103"/></radialGradient>
+                <linearGradient id="gManeA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe58a"/><stop offset=".5" stop-color="#d4a22f"/><stop offset="1" stop-color="#7a4e12"/></linearGradient>
+                <linearGradient id="gManeB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0a8"/><stop offset=".5" stop-color="#e8bf4a"/><stop offset="1" stop-color="#9a6618"/></linearGradient>
+                <linearGradient id="gFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b4"/><stop offset=".45" stop-color="#e2b341"/><stop offset="1" stop-color="#9a6a1c"/></linearGradient>
+                <linearGradient id="gFaceHi" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffeaa0"/><stop offset="1" stop-color="#c99a2c"/></linearGradient>
+                <linearGradient id="gNose" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9a93b"/><stop offset="1" stop-color="#6e4710"/></linearGradient>
+                <filter id="emboss" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+                    <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .5 .4 .1 0 0" result="lum"/>
+                    <feGaussianBlur in="lum" stdDeviation="1.1" result="bump"/>
+                    <feSpecularLighting in="bump" surfaceScale="6" specularConstant="1.05" specularExponent="26" lighting-color="#fff4c2" result="spec"><feDistantLight azimuth="235" elevation="48"/></feSpecularLighting>
+                    <feComposite in="spec" in2="SourceAlpha" operator="in" result="specIn"/>
+                    <feComposite in="SourceGraphic" in2="specIn" operator="arithmetic" k1="0" k2="1" k3=".85" k4="0"/>
+                </filter>
+                <g id="faceHalf">
+<ellipse cx="133" cy="68" rx="13" ry="12" fill="url(#gFace)" stroke="#2b1a04" stroke-width="1.2"/>
+<ellipse cx="133" cy="69" rx="6.5" ry="6" fill="#4a2f08" stroke="#2b1a04" stroke-width=".8"/>
+<path d="M100 56 C120 56 138 70 141 92 C144 112 138 132 127 147 C119 158 110 166 100 170Z" fill="url(#gFace)" stroke="#2b1a04" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M104 62 C108 70 108 78 104 86" fill="none" stroke="#2b1a04" stroke-width="1" opacity=".6"/>
+<path d="M101 88 C110 80 124 80 134 90" fill="none" stroke="#2b1a04" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M101 85 C111 77 125 77 135 87" fill="none" stroke="#fff0b0" stroke-width="1" opacity=".8"/>
+<path d="M108 99 C115 92 127 92 134 99 C128 106 115 107 108 99Z" fill="#24150a" stroke="#2b1a04" stroke-width="1"/>
+<circle cx="121" cy="99" r="3.6" fill="#e9bd4b"/><circle cx="121" cy="99" r="1.5" fill="#1a0f05"/>
+<path d="M109 98 C115 91 127 91 134 98" fill="none" stroke="#fff0b0" stroke-width=".8" opacity=".9"/>
+<path d="M104 94 C106 104 105 112 102 118" fill="none" stroke="#2b1a04" stroke-width="1.4"/>
+<path d="M127 112 C131 120 129 130 123 139" fill="none" stroke="#2b1a04" stroke-width="1.2"/>
+<path d="M120 119 C122 127 120 133 115 138" fill="none" stroke="#2b1a04" stroke-width="1"/>
+<path d="M100 132 C108 129 119 131 122 138 C124 146 115 153 106 151 C102 150 100.5 148 100 145Z" fill="url(#gFaceHi)" stroke="#2b1a04" stroke-width="1.2"/>
+<circle cx="110" cy="138" r=".9" fill="#2b1a04"/><circle cx="115" cy="142" r=".9" fill="#2b1a04"/><circle cx="108" cy="144" r=".9" fill="#2b1a04"/>
+<path d="M100 147 C103 158 113 160 120 154" fill="none" stroke="#2b1a04" stroke-width="1.8" stroke-linecap="round"/>
+</g>
+                <g id="medal" filter="url(#emboss)">
+                    <circle cx="150" cy="150" r="147" fill="url(#gRim)" stroke="#2b1a04" stroke-width="1.5"/>
+                    <circle cx="150" cy="150" r="141" fill="none" stroke="#f9dd86" stroke-width="6" stroke-linecap="round" stroke-dasharray="0.1 18.357"/>
+                    <circle cx="150" cy="150" r="133" fill="#2b1a04"/>
+                    <circle cx="150" cy="150" r="131" fill="url(#gRim2)"/>
+                    <circle cx="150" cy="150" r="124" fill="url(#gField)" stroke="#2b1a04" stroke-width="1.5"/>
+                    <g transform="translate(150 150) scale(1.18) translate(-100 -100)">
+                        <g transform="rotate(0.00 100 100)"><path d="M100 54 C111 46 114 24 100 5 C86 24 89 46 100 54Z" fill="url(#gManeA)" stroke="#2b1a04" stroke-width=".9" stroke-linejoin="round"/><path d="M100 50 C101.5 38 101.5 24 100 12" fill="none" stroke="#2b1a04" stroke-width=".8" opacity=".65"/></g><g transform="rotate(16.36 100 100)"><path d="M100 54 C111 46 114 24 100 5 C86 24 89 46 100 54Z" fill="url(#gManeA)" stroke="#2b1a04" stroke-width=".9" stroke-linejoin="round"/><path d="M100 50 C101.5 38 101.5 24 100 12" fill="none" stroke="#2b1a04" stroke-width=".8" opacity=".65"/></g><g transform="rotate(32.73 100 100)"><path d="M100 54 C111 46 114 24 100 5 C86 24 89 46 100 54Z" fill="url(#gManeA)" stroke="#2b1a04" stroke-width=".9" stroke-linejoin="round"/><path d="M100 50 C101.5 38 101.5 24 100 12" fill="none" stroke="#2b1a04" stroke-width=".8" opacity=".65"/></g><g transform="rotate(49.09 100 100)"><path d="M100 54 C111 46 114 24 100 5 C86 24 89 46 100 54Z" fill="url(#gManeA)" stroke="#2b1a04" stroke-width=".9" stroke-linejoin="round"/><path d="M100 50 C101.5 38 101.5 24 100 12" fill="none" stroke="#2b1a04" stroke-width=".8" opacity=".65"/></g><g transform="rotate(65.45 100 100)"><path d="M100 54 C111 46 114 24 100 5 C86 24 89 46 100 54Z" fill="url(#gManeA)" stroke="#2b1a04" stroke-width=".9" stroke-linejoin="round"/><path d="M100 50 C101.5 38 101.5 24 100 12" fill="none" stroke="#2b1a04" stroke-width=".8" opacity=".65"/></g><g transform="rotate(81.82 100 100)"><path d="M100 54 C111 46 114 24 100 5 C86 24 89 46 100 54Z" fill="url(#gManeA)" stroke="#2b1a04" stroke-width=".9" stroke-linejoin="round"/><path d="M100 50 C101.5 38 101.5 24 100 12" fill="none" stroke="#2b1a04" stroke-width=".8" opacity=".65"/></g><g transform="rotate(98.18 100 100)"><path d="M100 54 C111 46 114 24 100 5 C86 24 89 46 100 54Z" fill="url(#gManeA)" stroke="#2b1a04" stroke-width=".9" stroke-linejoin="round"/><path d="M100 50 C101.5 38 101.5 24 100 12" fill="none" stroke="#2b1a04" stroke-width=".8" opacity=".65"/></g><g transform="rotate(114.55 100 100)"><path d="M100 54 C111 46 114 24 100 5 C86 24 89 46 100 54Z" fill="url(#gManeA)" stroke="#2b1a04" stroke-width=".9" stroke-linejoin="round"/><path d="M100 50 C101.5 38 101.5 24 100 12" fill="none" stroke="#2b1a04" stroke-width=".8" opacity=".65"/></g><g transform="rotate(130.91 100 100)"><path d="M100 54 C111 46 114 24 100 5 C86 24 89 46 100 54Z" fill="url(#gManeA)" stroke="#2b1a04" stroke-width=".9" stroke-linejoin="round"/><path d="M100 50 C101.5 38 101.5 24 100 12" fill="none" stroke="#2b1a04" stroke-width=".8" opacity=".65"/></g><g transform="rotate(147.27 100 100)"><path d="M100 54 C111 46 114 24 100 5 C86 24 89 46 100 54Z" fill="url(#gManeA)" stroke="#2b1a04" stroke-width=".9" stroke-linejoin="round"/><path d="M100 50 C101.5 38 101.5 24 100 12" fill="none" stroke="#2b1a04" stroke-width=".8" opacity=".65"/></g><g transform="rotate(163.64 100 100)"><path d="M100 54 C111 46 114 24 100 5 C86 24 89 46 100 54Z" fill="url(#gManeA)" stroke="#2b1a04" stroke-width=".9" stroke-linejoin="round"/><path d="M100 50 C101.5 38 101.5 24 100 12" fill="none" stroke="#2b1a04" stroke-width=".8" opacity=".65"/></g><g transform="rotate(180.00 100 100)"><path d="M100 54 C111 46 114 24 100 5 C86 24 89 46 100 54Z" fill="url(#gManeA)" stroke="#2b1a04" stroke-width=".9" stroke-linejoin="round"/><path d="M100 50 C101.5 38 101.5 24 100 12" fill="none" stroke="#2b1a04" stroke-width=".8" opacity=".65"/></g><g transform="rotate(196.36 100 100)"><path d="M100 54 C111 46 114 24 100 5 C86 24 89 46 100 54Z" fill="url(#gManeA)" stroke="#2b1a04" stroke-width=".9" stroke-linejoin="round"/><path d="M100 50 C101.5 38 101.5 24 100 12" fill="none" stroke="#2b1a04" stroke-width=".8" opacity=".65"/></g><g transform="rotate(212.73 100 100)"><path d="M100 54 C111 46 114 24 100 5 C86 24 89 46 100 54Z" fill="url(#gManeA)" stroke="#2b1a04" stroke-width=".9" stroke-linejoin="round"/><path d="M100 50 C101.5 38 101.5 24 100 12" fill="none" stroke="#2b1a04" stroke-width=".8" opacity=".65"/></g><g transform="rotate(229.09 100 100)"><path d="M100 54 C111 46 114 24 100 5 C86 24 89 46 100 54Z" fill="url(#gManeA)" stroke="#2b1a04" stroke-width=".9" stroke-linejoin="round"/><path d="M100 50 C101.5 38 101.5 24 100 12" fill="none" stroke="#2b1a04" stroke-width=".8" opacity=".65"/></g><g transform="rotate(245.45 100 100)"><path d="M100 54 C111 46 114 24 100 5 C86 24 89 46 100 54Z" fill="url(#gManeA)" stroke="#2b1a04" stroke-width=".9" stroke-linejoin="round"/><path d="M100 50 C101.5 38 101.5 24 100 12" fill="none" stroke="#2b1a04" stroke-width=".8" opacity=".65"/></g><g transform="rotate(261.82 100 100)"><path d="M100 54 C111 46 114 24 100 5 C86 24 89 46 100 54Z" fill="url(#gManeA)" stroke="#2b1a04" stroke-width=".9" stroke-linejoin="round"/><path d="M100 50 C101.5 38 101.5 24 100 12" fill="none" stroke="#2b1a04" stroke-width=".8" opacity=".65"/></g><g transform="rotate(278.18 100 100)"><path d="M100 54 C111 46 114 24 100 5 C86 24 89 46 100 54Z" fill="url(#gManeA)" stroke="#2b1a04" stroke-width=".9" stroke-linejoin="round"/><path d="M100 50 C101.5 38 101.5 24 100 12" fill="none" stroke="#2b1a04" stroke-width=".8" opacity=".65"/></g><g transform="rotate(294.55 100 100)"><path d="M100 54 C111 46 114 24 100 5 C86 24 89 46 100 54Z" fill="url(#gManeA)" stroke="#2b1a04" stroke-width=".9" stroke-linejoin="round"/><path d="M100 50 C101.5 38 101.5 24 100 12" fill="none" stroke="#2b1a04" stroke-width=".8" opacity=".65"/></g><g transform="rotate(310.91 100 100)"><path d="M100 54 C111 46 114 24 100 5 C86 24 89 46 100 54Z" fill="url(#gManeA)" stroke="#2b1a04" stroke-width=".9" stroke-linejoin="round"/><path d="M100 50 C101.5 38 101.5 24 100 12" fill="none" stroke="#2b1a04" stroke-width=".8" opacity=".65"/></g><g transform="rotate(327.27 100 100)"><path d="M100 54 C111 46 114 24 100 5 C86 24 89 46 100 54Z" fill="url(#gManeA)" stroke="#2b1a04" stroke-width=".9" stroke-linejoin="round"/><path d="M100 50 C101.5 38 101.5 24 100 12" fill="none" stroke="#2b1a04" stroke-width=".8" opacity=".65"/></g><g transform="rotate(343.64 100 100)"><path d="M100 54 C111 46 114 24 100 5 C86 24 89 46 100 54Z" fill="url(#gManeA)" stroke="#2b1a04" stroke-width=".9" stroke-linejoin="round"/><path d="M100 50 C101.5 38 101.5 24 100 12" fill="none" stroke="#2b1a04" stroke-width=".8" opacity=".65"/></g><g transform="rotate(8.18 100 100)"><path d="M100 60 C108 53 110 38 100 22 C90 38 92 53 100 60Z" fill="url(#gManeB)" stroke="#2b1a04" stroke-width=".9" stroke-linejoin="round"/><path d="M100 56 C101 46 101 36 100 28" fill="none" stroke="#2b1a04" stroke-width=".8" opacity=".65"/></g><g transform="rotate(24.55 100 100)"><path d="M100 60 C108 53 110 38 100 22 C90 38 92 53 100 60Z" fill="url(#gManeB)" stroke="#2b1a04" stroke-width=".9" stroke-linejoin="round"/><path d="M100 56 C101 46 101 36 100 28" fill="none" stroke="#2b1a04" stroke-width=".8" opacity=".65"/></g><g transform="rotate(40.91 100 100)"><path d="M100 60 C108 53 110 38 100 22 C90 38 92 53 100 60Z" fill="url(#gManeB)" stroke="#2b1a04" stroke-width=".9" stroke-linejoin="round"/><path d="M100 56 C101 46 101 36 100 28" fill="none" stroke="#2b1a04" stroke-width=".8" opacity=".65"/></g><g transform="rotate(57.27 100 100)"><path d="M100 60 C108 53 110 38 100 22 C90 38 92 53 100 60Z" fill="url(#gManeB)" stroke="#2b1a04" stroke-width=".9" stroke-linejoin="round"/><path d="M100 56 C101 46 101 36 100 28" fill="none" stroke="#2b1a04" stroke-width=".8" opacity=".65"/></g><g transform="rotate(73.64 100 100)"><path d="M100 60 C108 53 110 38 100 22 C90 38 92 53 100 60Z" fill="url(#gManeB)" stroke="#2b1a04" stroke-width=".9" stroke-linejoin="round"/><path d="M100 56 C101 46 101 36 100 28" fill="none" stroke="#2b1a04" stroke-width=".8" opacity=".65"/></g><g transform="rotate(90.00 100 100)"><path d="M100 60 C108 53 110 38 100 22 C90 38 92 53 100 60Z" fill="url(#gManeB)" stroke="#2b1a04" stroke-width=".9" stroke-linejoin="round"/><path d="M100 56 C101 46 101 36 100 28" fill="none" stroke="#2b1a04" stroke-width=".8" opacity=".65"/></g><g transform="rotate(106.36 100 100)"><path d="M100 60 C108 53 110 38 100 22 C90 38 92 53 100 60Z" fill="url(#gManeB)" stroke="#2b1a04" stroke-width=".9" stroke-linejoin="round"/><path d="M100 56 C101 46 101 36 100 28" fill="none" stroke="#2b1a04" stroke-width=".8" opacity=".65"/></g><g transform="rotate(122.73 100 100)"><path d="M100 60 C108 53 110 38 100 22 C90 38 92 53 100 60Z" fill="url(#gManeB)" stroke="#2b1a04" stroke-width=".9" stroke-linejoin="round"/><path d="M100 56 C101 46 101 36 100 28" fill="none" stroke="#2b1a04" stroke-width=".8" opacity=".65"/></g><g transform="rotate(139.09 100 100)"><path d="M100 60 C108 53 110 38 100 22 C90 38 92 53 100 60Z" fill="url(#gManeB)" stroke="#2b1a04" stroke-width=".9" stroke-linejoin="round"/><path d="M100 56 C101 46 101 36 100 28" fill="none" stroke="#2b1a04" stroke-width=".8" opacity=".65"/></g><g transform="rotate(155.45 100 100)"><path d="M100 60 C108 53 110 38 100 22 C90 38 92 53 100 60Z" fill="url(#gManeB)" stroke="#2b1a04" stroke-width=".9" stroke-linejoin="round"/><path d="M100 56 C101 46 101 36 100 28" fill="none" stroke="#2b1a04" stroke-width=".8" opacity=".65"/></g><g transform="rotate(171.82 100 100)"><path d="M100 60 C108 53 110 38 100 22 C90 38 92 53 100 60Z" fill="url(#gManeB)" stroke="#2b1a04" stroke-width=".9" stroke-linejoin="round"/><path d="M100 56 C101 46 101 36 100 28" fill="none" stroke="#2b1a04" stroke-width=".8" opacity=".65"/></g><g transform="rotate(188.18 100 100)"><path d="M100 60 C108 53 110 38 100 22 C90 38 92 53 100 60Z" fill="url(#gManeB)" stroke="#2b1a04" stroke-width=".9" stroke-linejoin="round"/><path d="M100 56 C101 46 101 36 100 28" fill="none" stroke="#2b1a04" stroke-width=".8" opacity=".65"/></g><g transform="rotate(204.55 100 100)"><path d="M100 60 C108 53 110 38 100 22 C90 38 92 53 100 60Z" fill="url(#gManeB)" stroke="#2b1a04" stroke-width=".9" stroke-linejoin="round"/><path d="M100 56 C101 46 101 36 100 28" fill="none" stroke="#2b1a04" stroke-width=".8" opacity=".65"/></g><g transform="rotate(220.91 100 100)"><path d="M100 60 C108 53 110 38 100 22 C90 38 92 53 100 60Z" fill="url(#gManeB)" stroke="#2b1a04" stroke-width=".9" stroke-linejoin="round"/><path d="M100 56 C101 46 101 36 100 28" fill="none" stroke="#2b1a04" stroke-width=".8" opacity=".65"/></g><g transform="rotate(237.27 100 100)"><path d="M100 60 C108 53 110 38 100 22 C90 38 92 53 100 60Z" fill="url(#gManeB)" stroke="#2b1a04" stroke-width=".9" stroke-linejoin="round"/><path d="M100 56 C101 46 101 36 100 28" fill="none" stroke="#2b1a04" stroke-width=".8" opacity=".65"/></g><g transform="rotate(253.64 100 100)"><path d="M100 60 C108 53 110 38 100 22 C90 38 92 53 100 60Z" fill="url(#gManeB)" stroke="#2b1a04" stroke-width=".9" stroke-linejoin="round"/><path d="M100 56 C101 46 101 36 100 28" fill="none" stroke="#2b1a04" stroke-width=".8" opacity=".65"/></g><g transform="rotate(270.00 100 100)"><path d="M100 60 C108 53 110 38 100 22 C90 38 92 53 100 60Z" fill="url(#gManeB)" stroke="#2b1a04" stroke-width=".9" stroke-linejoin="round"/><path d="M100 56 C101 46 101 36 100 28" fill="none" stroke="#2b1a04" stroke-width=".8" opacity=".65"/></g><g transform="rotate(286.36 100 100)"><path d="M100 60 C108 53 110 38 100 22 C90 38 92 53 100 60Z" fill="url(#gManeB)" stroke="#2b1a04" stroke-width=".9" stroke-linejoin="round"/><path d="M100 56 C101 46 101 36 100 28" fill="none" stroke="#2b1a04" stroke-width=".8" opacity=".65"/></g><g transform="rotate(302.73 100 100)"><path d="M100 60 C108 53 110 38 100 22 C90 38 92 53 100 60Z" fill="url(#gManeB)" stroke="#2b1a04" stroke-width=".9" stroke-linejoin="round"/><path d="M100 56 C101 46 101 36 100 28" fill="none" stroke="#2b1a04" stroke-width=".8" opacity=".65"/></g><g transform="rotate(319.09 100 100)"><path d="M100 60 C108 53 110 38 100 22 C90 38 92 53 100 60Z" fill="url(#gManeB)" stroke="#2b1a04" stroke-width=".9" stroke-linejoin="round"/><path d="M100 56 C101 46 101 36 100 28" fill="none" stroke="#2b1a04" stroke-width=".8" opacity=".65"/></g><g transform="rotate(335.45 100 100)"><path d="M100 60 C108 53 110 38 100 22 C90 38 92 53 100 60Z" fill="url(#gManeB)" stroke="#2b1a04" stroke-width=".9" stroke-linejoin="round"/><path d="M100 56 C101 46 101 36 100 28" fill="none" stroke="#2b1a04" stroke-width=".8" opacity=".65"/></g><g transform="rotate(351.82 100 100)"><path d="M100 60 C108 53 110 38 100 22 C90 38 92 53 100 60Z" fill="url(#gManeB)" stroke="#2b1a04" stroke-width=".9" stroke-linejoin="round"/><path d="M100 56 C101 46 101 36 100 28" fill="none" stroke="#2b1a04" stroke-width=".8" opacity=".65"/></g>
+                        <use href="#faceHalf"/><use href="#faceHalf" transform="translate(200 0) scale(-1 1)"/>
+                        <path d="M84 118 C88 110 112 110 116 118 C114 128 106 135 100 137 C94 135 86 128 84 118Z" fill="url(#gNose)" stroke="#2b1a04" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M100 90 L100 111" stroke="#2b1a04" stroke-width="1.4" fill="none"/>
+<ellipse cx="93.5" cy="121" rx="3.2" ry="1.8" fill="#1d1103" transform="rotate(-18 93.5 121)"/><ellipse cx="106.5" cy="121" rx="3.2" ry="1.8" fill="#1d1103" transform="rotate(18 106.5 121)"/>
+<path d="M90 115 C95 112 105 112 110 115" stroke="#fff0b0" stroke-width="1.1" fill="none" opacity=".8"/>
+<path d="M100 137 L100 147" stroke="#2b1a04" stroke-width="2.2" stroke-linecap="round"/>
+                    </g>
+                </g>
+            </defs>
+        </svg>
+
+        <div class="seal-wrapper">
+            <div class="sun-rays"></div>
+            <div class="burst-glow"></div>
+            <div class="seal-box">
+                <div class="seal-ring"></div>
+                <button id="btn-lion-seal" class="lion-seal-btn" type="button" aria-label="Mührü aç">
+                    <span class="seal-light"></span>
+                    <span class="seal-beam"></span>
+                    <span class="half half-l"><svg viewBox="0 0 300 300" aria-hidden="true"><use href="#medal"/></svg></span>
+                    <span class="half half-r"><svg viewBox="0 0 300 300" aria-hidden="true"><use href="#medal"/></svg></span>
+                </button>
+            </div>
+        </div>
+
+        <div class="intro-text">
+            <div class="intro-title text-3xl sm:text-5xl font-black">LIONS WAR</div>
+            <p class="intro-hint text-xs sm:text-sm tracking-[0.28em] text-amber-200/80 mt-3">Mührü açmak için dokun</p>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto space-y-5">
+        <!-- Üst Başlık ve Yedekleme -->
+        <header class="glass-card p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 no-print">
+            <div>
+                <div class="flex items-center gap-2.5">
+                    <span class="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
+                    <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+                        Lions War · Body Intelligence
+                    </h1>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1">
+                    Tarih bazlı beslenme arşivi, interaktif kas anatomisi ve 5 modüllü antrenman analiz motoru
+                </p>
+                <p id="sync-info" class="text-[11px] mt-1 text-slate-500"></p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button id="btn-replay-intro" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 transition">
+                    Girişi İzle
+                </button>
+                <button id="tab-dashboard" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sky-500 text-slate-950 transition">
+                    Panel & Anatomi
+                </button>
+                <button id="tab-workout" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
+                    Antrenman & Analiz
+                </button>
+                <button id="btn-export" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                    JSON İndir
+                </button>
+                <label class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">
+                    JSON Yükle
+                    <input id="input-import" type="file" accept="application/json" class="hidden" />
+                </label>
+                <button id="btn-folder-sync" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-400 text-slate-950 hover:bg-amber-300 transition">
+                    Klasörle Eşitle
+                </button>
+                <button id="btn-folder-pick" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                    Klasör Seç
+                </button>
+                <button id="btn-print-report" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition">
+                    PDF / Yazdır
+                </button>
+            </div>
+        </header>
+
+        <!-- Bildirim Şeridi -->
+        <div id="toast-box" class="hidden glass-card px-4 py-2.5 text-sm text-emerald-300 border border-emerald-500/40 no-print"></div>
+
+        <!-- KPI Özeti -->
+        <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            <div class="glass-card p-3.5">
+                <div class="text-[11px] uppercase tracking-wider text-slate-400">Tahmini Yağ</div>
+                <div id="kpi-bf" class="text-xl font-bold text-rose-300 mt-1">--%</div>
+            </div>
+            <div class="glass-card p-3.5">
+                <div class="text-[11px] uppercase tracking-wider text-slate-400">Yağsız Kütle</div>
+                <div id="kpi-lbm" class="text-xl font-bold text-sky-300 mt-1">-- kg</div>
+            </div>
+            <div class="glass-card p-3.5">
+                <div class="text-[11px] uppercase tracking-wider text-slate-400">Günlük Kalori</div>
+                <div id="kpi-kcal" class="text-xl font-bold text-emerald-300 mt-1">0 / --</div>
+            </div>
+            <div class="glass-card p-3.5">
+                <div class="text-[11px] uppercase tracking-wider text-slate-400">Protein</div>
+                <div id="kpi-protein" class="text-xl font-bold text-amber-300 mt-1">0 / -- g</div>
+            </div>
+            <div class="glass-card p-3.5">
+                <div class="text-[11px] uppercase tracking-wider text-slate-400">Karbonhidrat</div>
+                <div id="kpi-carbs" class="text-xl font-bold text-indigo-300 mt-1">0 g</div>
+            </div>
+            <div class="glass-card p-3.5">
+                <div class="text-[11px] uppercase tracking-wider text-slate-400">Yağ</div>
+                <div id="kpi-fat" class="text-xl font-bold text-fuchsia-300 mt-1">0 g</div>
+            </div>
+        </section>
+
+        <!-- SEKME 1: PANEL & ANATOMİ -->
+        <main id="view-dashboard" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Sol: Ölçüler + 3D Dönen Anatomi -->
+            <section class="lg:col-span-5 space-y-4">
+                <div class="glass-card p-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div>
+                            <h2 class="text-sm font-bold text-white">3D Kas Anatomisi (Tek Figür)</h2>
+                            <p class="text-xs text-slate-400">Sürükle, döndür veya kasın üzerine gel</p>
+                        </div>
+                        <div class="flex items-center gap-1.5 no-print">
+                            <button id="btn-rotate-front-top" class="px-2.5 py-1 rounded-lg text-xs bg-slate-800 hover:bg-slate-700 text-slate-200">Ön</button>
+                            <button id="btn-rotate-back-top" class="px-2.5 py-1 rounded-lg text-xs bg-slate-800 hover:bg-slate-700 text-slate-200">Arka</button>
+                        </div>
+                    </div>
+
+                    <div class="anatomy-stage relative h-[520px] rounded-2xl bg-gradient-to-b from-slate-950 via-slate-900 to-black border border-slate-800 overflow-hidden">
+                        <canvas id="anatomy-canvas" class="absolute inset-0 w-full h-full" aria-label="Etkileşimli 3D kas anatomisi"></canvas>
+                        <div id="anatomy-loading" class="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-slate-950/85 z-10 text-center px-5">
+                            <div class="w-9 h-9 rounded-full border-2 border-slate-700 border-t-emerald-400 animate-spin"></div>
+                            <div class="text-sm font-semibold text-white">Gerçek 3D anatomi yükleniyor…</div>
+                            <div class="text-xs text-slate-400">İlk açılışta modelin indirilmesi birkaç saniye sürebilir.</div>
+                        </div>
+                        <div id="anatomy-error" class="hidden absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 p-6 text-center bg-slate-950/95">
+                            <div class="text-rose-300 font-bold">3D model yüklenemedi</div>
+                            <p class="text-xs text-slate-400">İnternet bağlantısını kontrol edip sayfayı yenile. Diğer takip kayıtların etkilenmez.</p>
+                            <button id="anatomy-retry" class="px-3 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Yeniden dene</button>
+                        </div>
+                        <div class="absolute top-3 left-3 right-3 flex flex-wrap gap-2 z-[2] pointer-events-none">
+                            <span class="px-2.5 py-1 rounded-lg bg-black/55 border border-white/10 text-[10px] text-slate-300">Sürükle: 360° döndür · Tekerlek: yakınlaştır</span>
+                            <span id="anatomy-count" class="ml-auto px-2.5 py-1 rounded-lg bg-black/55 border border-white/10 text-[10px] text-emerald-300">634 anatomik yapı</span>
+                        </div>
+                        <div class="absolute bottom-3 left-3 right-3 flex flex-wrap justify-center gap-1.5 z-[2] no-print">
+                            <button id="btn-rotate-front" class="px-3 py-1.5 rounded-lg text-xs bg-slate-800/90 hover:bg-slate-700 text-slate-100 border border-slate-600">Ön görünüm</button>
+                            <button id="btn-rotate-back" class="px-3 py-1.5 rounded-lg text-xs bg-slate-800/90 hover:bg-slate-700 text-slate-100 border border-slate-600">Arka görünüm</button>
+                            <button id="btn-anatomy-reset" class="px-3 py-1.5 rounded-lg text-xs bg-slate-800/90 hover:bg-slate-700 text-slate-100 border border-slate-600">Sıfırla</button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 mt-3 no-print">
+                        <label class="text-[11px] text-slate-400">Kas katmanı
+                            <select id="anatomy-layer" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 text-slate-200 px-2.5 py-2 text-xs">
+                                <option value="superficial">Yüzeyel kaslar</option>
+                                <option value="deep">Derin kaslar</option>
+                                <option value="all">Tüm kaslar</option>
+                            </select>
+                        </label>
+                        <label class="text-[11px] text-slate-400">İskelet
+                            <select id="anatomy-skeleton" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 text-slate-200 px-2.5 py-2 text-xs">
+                                <option value="off">Gizli</option>
+                                <option value="on">Göster</option>
+                            </select>
+                        </label>
+                    </div>
+                    <div class="mt-2 no-print">
+                        <input id="anatomy-search" type="search" placeholder="Kas ara: ör. biceps, trapezius, quadriceps…" class="w-full rounded-lg bg-slate-950 border border-slate-700 text-slate-200 placeholder-slate-500 px-3 py-2 text-xs" autocomplete="off">
+                        <div id="anatomy-search-results" class="hidden max-h-28 overflow-y-auto mt-1 rounded-lg border border-slate-800 bg-slate-950"></div>
+                    </div>
+                    <div id="muscle-info-bar" class="mt-3 p-3 rounded-xl bg-slate-900/90 border border-slate-800 text-xs">
+                        <div class="font-semibold text-rose-300" id="muscle-name">Kas seçilmedi</div>
+                        <div class="text-slate-400 mt-0.5" id="muscle-role">İncelemek için bir kasın üzerine gel veya tıkla.</div>
+                    </div>
+                </div>
+
+                <!-- Ölçü Formu -->
+                <div class="glass-card p-4 space-y-3 no-print">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-bold text-white">Vücut Ölçüleri (US Navy)</h3>
+                        <button id="btn-save-profile" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 text-slate-950 hover:bg-emerald-400 transition">
+                            Ölçüleri Kaydet
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2.5 text-xs">
+                        <label class="space-y-1">
+                            <span class="text-slate-400">Yaş</span>
+                            <input id="p-age" type="number" class="w-full px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white" />
+                        </label>
+                        <label class="space-y-1">
+                            <span class="text-slate-400">Boy (cm)</span>
+                            <input id="p-height" type="number" class="w-full px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white" />
+                        </label>
+                        <label class="space-y-1">
+                            <span class="text-slate-400">Kilo (kg)</span>
+                            <input id="p-weight" type="number" step="0.1" class="w-full px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white" />
+                        </label>
+                        <label class="space-y-1">
+                            <span class="text-slate-400">Bel (cm)</span>
+                            <input id="p-waist" type="number" step="0.5" class="w-full px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white" />
+                        </label>
+                        <label class="space-y-1">
+                            <span class="text-slate-400">Boyun (cm)</span>
+                            <input id="p-neck" type="number" step="0.5" class="w-full px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white" />
+                        </label>
+                        <label class="space-y-1">
+                            <span class="text-slate-400">Kol (cm)</span>
+                            <input id="p-arm" type="number" step="0.5" class="w-full px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white" />
+                        </label>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sağ: Tarih Bazlı Beslenme & Hızlı Ekle -->
+            <section class="lg:col-span-7 space-y-4">
+                <div class="glass-card p-4 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-sm font-bold text-white">Hızlı Ekle & Seçmeli Yumurta</h2>
+                            <p class="text-xs text-slate-400">Her tarih kendi beslenme arşivinde saklanır</p>
+                        </div>
+                        <div class="flex items-center gap-2 no-print">
+                            <button id="btn-log-today" class="px-2.5 py-1.5 rounded-lg text-xs bg-slate-800 hover:bg-slate-700 text-slate-200">Bugün</button>
+                            <button id="btn-log-yesterday" class="px-2.5 py-1.5 rounded-lg text-xs bg-slate-800 hover:bg-slate-700 text-slate-200">Dün</button>
+                            <input id="log-date" type="date" class="px-2.5 py-1.5 rounded-lg text-xs bg-slate-900 border border-slate-700 text-white" />
+                        </div>
+                    </div>
+
+                    <!-- Yumurta Seçici (1-6) -->
+                    <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 flex flex-wrap items-center justify-between gap-3 no-print">
+                        <div>
+                            <div class="text-xs font-bold text-amber-300">Haşlanmış Yumurta Sayacı</div>
+                            <div class="text-[11px] text-slate-300">1 adet: 78 kcal, 6.3g P, 0.6g K, 5.3g Y</div>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span id="egg-buttons" class="flex items-center gap-1"></span>
+                            <button id="btn-add-eggs" class="ml-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-400 text-slate-950 hover:bg-amber-300">
+                                Ekle
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Arama + Porsiyon Çarpanı -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 no-print">
+                        <input id="food-search" type="text" placeholder="Besin ara (tavuk, yulaf, somon...)" class="sm:col-span-2 px-3 py-2 rounded-xl text-xs bg-slate-900 border border-slate-700 text-white" />
+                        <select id="portion-mult" class="px-3 py-2 rounded-xl text-xs bg-slate-900 border border-slate-700 text-white">
+                            <option value="0.5">0.5x Porsiyon</option>
+                            <option value="1" selected>1.0x Porsiyon</option>
+                            <option value="1.5">1.5x Porsiyon</option>
+                            <option value="2">2.0x Porsiyon</option>
+                        </select>
+                    </div>
+
+                    <div id="food-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-60 overflow-y-auto pr-1"></div>
+
+                    <!-- Özel Besin Ekleme -->
+                    <form id="custom-food-form" class="grid grid-cols-2 sm:grid-cols-6 gap-2 pt-2 border-t border-slate-800 no-print">
+                        <input id="cf-name" type="text" required placeholder="Besin adı" class="col-span-2 px-2.5 py-2 rounded-lg text-xs bg-slate-900 border border-slate-700 text-white" />
+                        <input id="cf-kcal" type="number" required placeholder="Kcal" class="px-2.5 py-2 rounded-lg text-xs bg-slate-900 border border-slate-700 text-white" />
+                        <input id="cf-p" type="number" step="0.1" required placeholder="P (g)" class="px-2.5 py-2 rounded-lg text-xs bg-slate-900 border border-slate-700 text-white" />
+                        <input id="cf-c" type="number" step="0.1" required placeholder="K (g)" class="px-2.5 py-2 rounded-lg text-xs bg-slate-900 border border-slate-700 text-white" />
+                        <button type="submit" class="px-2.5 py-2 rounded-lg text-xs font-semibold bg-sky-500 text-slate-950 hover:bg-sky-400">
+                            + Ekle
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Günlük Öğün Listesi -->
+                <div class="glass-card p-4 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-bold text-white">Seçili Tarih Beslenme Günlüğü</h3>
+                        <button id="btn-clear-log" class="text-xs text-rose-300 hover:underline no-print">Günü Temizle</button>
+                    </div>
+                    <div id="daily-log-list" class="space-y-1.5 text-xs"></div>
+                </div>
+            </section>
+        </main>
+
+        <!-- SEKME 2: ANTRENMAN & 5 MODÜLLÜ ANALİZ -->
+        <section id="view-workout" class="hidden grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-6 space-y-4">
+                <div class="glass-card p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-sm font-bold text-white">Tarihli Antrenman Girişi</h2>
+                        <div class="flex items-center gap-1.5 no-print">
+                            <button id="btn-wo-today" class="px-2 py-1 rounded text-xs bg-slate-800 text-slate-200">Bugün</button>
+                            <button id="btn-wo-yesterday" class="px-2 py-1 rounded text-xs bg-slate-800 text-slate-200">Dün</button>
+                            <input id="wo-date" type="date" class="px-2 py-1 rounded text-xs bg-slate-900 border border-slate-700 text-white" />
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="text-xs space-y-1">
+                            <span class="text-slate-400">Gün</span>
+                            <select id="wo-day" class="w-full px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white">
+                                <option>Pazartesi</option><option>Salı</option><option>Çarşamba</option>
+                                <option>Perşembe</option><option>Cuma</option><option>Cumartesi</option><option>Pazar</option>
+                            </select>
+                        </label>
+                        <label class="text-xs space-y-1">
+                            <span class="text-slate-400">Program Eşleşmesi</span>
+                            <select id="wo-plan" class="w-full px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white">
+                                <option value="A">Program A</option>
+                                <option value="B">Program B</option>
+                            </select>
+                        </label>
+                    </div>
+
+                    <textarea id="wo-text" rows="6" placeholder="Örnek:&#10;15 dk tempolu yürüyüş&#10;Bench Press 4x10 60kg&#10;Leg Extension 3x15 40kg&#10;Face Pull 3x15 20kg&#10;Romanian Deadlift 3x10 80kg" class="w-full p-3 rounded-xl text-xs bg-slate-900 border border-slate-700 text-white"></textarea>
+
+                    <button id="btn-save-workout" class="w-full py-2.5 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950 hover:bg-emerald-400 transition no-print">
+                        Antrenmanı Kaydet ve Analiz Et
+                    </button>
+                </div>
+
+                <!-- Program A & B Şablonları -->
+                <div class="glass-card p-4 space-y-2.5 no-print">
+                    <h3 class="text-sm font-bold text-white">Ana Program Şablonları (Büyük → Küçük)</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                        <label class="space-y-1">
+                            <span class="text-slate-400">Program A (örn. Göğüs, Biceps, Bacak)</span>
+                            <input id="plan-a" type="text" class="w-full px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white" />
+                        </label>
+                        <label class="space-y-1">
+                            <span class="text-slate-400">Program B (örn. Omuz, Triceps, Sırt)</span>
+                            <input id="plan-b" type="text" class="w-full px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white" />
+                        </label>
+                    </div>
+                    <button id="btn-save-plans" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-500 text-slate-950">
+                        Programları Kaydet
+                    </button>
+                </div>
+            </div>
+
+            <div class="lg:col-span-6 space-y-4">
+                <div class="glass-card p-4 space-y-2.5">
+                    <h2 class="text-sm font-bold text-white">5 Modüllü Bilimsel & Koç Analizi</h2>
+                    <div id="workout-analysis" class="text-xs text-slate-300 space-y-2">
+                        Henüz analiz edilmiş bir antrenman seçilmedi.
+                    </div>
+                </div>
+
+                <div class="glass-card p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-white">Antrenman Geçmişi</h3>
+                    <div id="workout-history" class="space-y-1.5 text-xs max-h-72 overflow-y-auto"></div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        /* =========================================================
+           KABARTMALI ASLAN KİLİDİ KONTROLÜ & SARI IŞIK EFEKTİ
+           ========================================================= */
+        (function () {
+            const intro = document.getElementById('lion-intro');
+            const sealBtn = document.getElementById('btn-lion-seal');
+            const replayBtn = document.getElementById('btn-replay-intro');
+            const pCanvas = document.getElementById('intro-particles-canvas');
+            let isUnlocking = false;
+            const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            let rafId = null;
+
+            function startParticles(boost) {
+                if (!pCanvas) return;
+                const ctx = pCanvas.getContext('2d');
+                let w = pCanvas.width = window.innerWidth;
+                let h = pCanvas.height = window.innerHeight;
+                const count = boost ? 75 : 34;
+                const particles = Array.from({ length: count }, () => ({
+                    x: boost ? w / 2 : Math.random() * w,
+                    y: boost ? h / 2 : Math.random() * h,
+                    r: boost ? 1.5 + Math.random() * 3.2 : 1 + Math.random() * 2.2,
+                    vx: boost ? (Math.random() - 0.5) * 9 : (Math.random() - 0.5) * 0.4,
+                    vy: boost ? (Math.random() - 0.5) * 9 : -0.3 - Math.random() * 0.7,
+                    a: boost ? 0.9 : 0.25 + Math.random() * 0.55
+                }));
+
+                cancelAnimationFrame(rafId);
+                function draw() {
+                    if (intro.classList.contains('intro-exit')) return;
+                    ctx.clearRect(0, 0, w, h);
+                    particles.forEach(p => {
+                        p.x += p.vx;
+                        p.y += p.vy;
+                        if (!boost && p.y < -10) {
+                            p.y = h + 10;
+                            p.x = Math.random() * w;
+                        }
+                        if (boost) p.a *= 0.965;
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                        ctx.fillStyle = `rgba(253, 224, 71, ${Math.max(0, p.a)})`;
+                        ctx.fill();
+                    });
+                    rafId = requestAnimationFrame(draw);
+                }
+                draw();
+            }
+
+            function unlockSeal() {
+                if (isUnlocking) return;
+                isUnlocking = true;
+                intro.classList.add('unlocking');
+                startParticles(true);
+                setTimeout(() => {
+                    intro.classList.add('intro-exit');
+                }, reduce ? 150 : 1350);
+            }
+
+            function replayIntro() {
+                isUnlocking = false;
+                intro.classList.remove('unlocking', 'intro-exit');
+                startParticles(false);
+            }
+
+            if (sealBtn) sealBtn.addEventListener('click', unlockSeal);
+            if (replayBtn) replayBtn.addEventListener('click', replayIntro);
+            startParticles(false);
+            if (sealBtn) sealBtn.focus({ preventScroll: true });
+        })();
+
+        (function () {
+            const STORAGE_KEY = 'lionsway_body_intel_v1';
+
+            const DEFAULT_FOODS = [
+                { id: 'egg', name: 'Haşlanmış Yumurta (1 adet)', kcal: 78, p: 6.3, c: 0.6, f: 5.3 },
+                { id: 'eggw', name: 'Yumurta Akı (1 adet)', kcal: 17, p: 3.6, c: 0.2, f: 0.1 },
+                { id: 'chicken', name: 'Tavuk Göğsü Izgara (100g)', kcal: 165, p: 31, c: 0, f: 3.6 },
+                { id: 'beef', name: 'Yağsız Dana Kıyma / Bonfile (100g)', kcal: 215, p: 26, c: 0, f: 11.5 },
+                { id: 'salmon', name: 'Somon Fırın (100g)', kcal: 208, p: 20, c: 0, f: 13.4 },
+                { id: 'tuna', name: 'Ton Balığı Suda (100g)', kcal: 116, p: 25.5, c: 0, f: 0.8 },
+                { id: 'oats', name: 'Yulaf Ezmesi (50g)', kcal: 190, p: 6.5, c: 33, f: 3.5 },
+                { id: 'rice', name: 'Basmati Pirinç Pişmiş (100g)', kcal: 130, p: 2.7, c: 28, f: 0.3 },
+                { id: 'yogurt', name: 'Süzme Yoğurt (100g)', kcal: 115, p: 9, c: 4, f: 6.8 },
+                { id: 'avocado', name: 'Avokado (Yarım)', kcal: 120, p: 1.5, c: 6, f: 10.5 }
+            ];
+
+            const toLocalISO = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+            const getTodayISO = () => toLocalISO(new Date());
+            const getYesterdayISO = () => {
+                const d = new Date();
+                d.setDate(d.getDate() - 1);
+                return toLocalISO(d);
+            };
+
+            const defaultState = () => ({
+                profile: { age: 37, height: 168, weight: 75, waist: 99, neck: 37, arm: 34 },
+                plans: { A: 'Göğüs, Biceps, Bacak', B: 'Omuz, Triceps, Sırt' },
+                foods: DEFAULT_FOODS.slice(),
+                logsByDate: { [getTodayISO()]: [] },
+                activeLogDate: getTodayISO(),
+                workouts: []
+            });
+
+            function showToast(msg) {
+                const box = document.getElementById('toast-box');
+                if (!box) return;
+                box.textContent = msg;
+                box.classList.remove('hidden');
+                clearTimeout(showToast._t);
+                showToast._t = setTimeout(() => box.classList.add('hidden'), 3200);
+            }
+
+            function loadState() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (!raw) return defaultState();
+                    const parsed = JSON.parse(raw);
+                    const base = defaultState();
+                    const logsByDate = parsed.logsByDate && typeof parsed.logsByDate === 'object'
+                        ? parsed.logsByDate
+                        : { [getTodayISO()]: Array.isArray(parsed.log) ? parsed.log : [] };
+                    return {
+                        ...base,
+                        ...parsed,
+                        profile: { ...base.profile, ...(parsed.profile || {}) },
+                        plans: { ...base.plans, ...(parsed.plans || {}) },
+                        foods: Array.isArray(parsed.foods) && parsed.foods.length ? parsed.foods : base.foods,
+                        logsByDate,
+                        activeLogDate: parsed.activeLogDate || getTodayISO(),
+                        workouts: Array.isArray(parsed.workouts) ? parsed.workouts : []
+                    };
+                } catch (_) {
+                    return defaultState();
+                }
+            }
+
+            let state = loadState();
+            let selectedEggCount = 3;
+
+            function saveState() {
+                try {
+                    state.updatedAt = Date.now();
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                } catch (_) {
+                    showToast('Kayıt sırasında depolama uyarısı oluştu.');
+                }
+            }
+
+            const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
+
+            function normalizeState(parsed) {
+                const base = defaultState();
+                const p = isObj(parsed) ? parsed : {};
+                const logsByDate = {};
+                if (isObj(p.logsByDate)) {
+                    Object.entries(p.logsByDate).forEach(([d, list]) => {
+                        if (!Array.isArray(list)) return;
+                        logsByDate[d] = list.filter(isObj).map(i => ({ ...i, name: String(i.name ?? ''), kcal: +i.kcal || 0, p: +i.p || 0, c: +i.c || 0, f: +i.f || 0 }));
+                    });
+                }
+                return {
+                    ...base, ...p,
+                    profile: { ...base.profile, ...(isObj(p.profile) ? p.profile : {}) },
+                    plans: { ...base.plans, ...(isObj(p.plans) ? p.plans : {}) },
+                    foods: Array.isArray(p.foods) && p.foods.length ? p.foods.filter(f => isObj(f) && f.id && f.name) : base.foods,
+                    logsByDate,
+                    workouts: Array.isArray(p.workouts) ? p.workouts.filter(w => isObj(w) && isObj(w.report)) : [],
+                    activeLogDate: getTodayISO(),
+                    updatedAt: +p.updatedAt || 0
+                };
+            }
+
+            // İki yedeği birleştirir: kayıtlar birleşir, profil/plan değerleri daha yeni olandan gelir.
+            function mergeStates(a, b) {
+                const newer = (b.updatedAt || 0) > (a.updatedAt || 0) ? b : a;
+                const other = newer === a ? b : a;
+                const logsByDate = {};
+                new Set([...Object.keys(a.logsByDate), ...Object.keys(b.logsByDate)]).forEach(d => {
+                    const seen = new Set();
+                    logsByDate[d] = [...(newer.logsByDate[d] || []), ...(other.logsByDate[d] || [])].filter(i => {
+                        const k = i.id != null ? String(i.id) : `${i.name}|${i.kcal}`;
+                        return !seen.has(k) && seen.add(k);
+                    });
+                });
+                const fSeen = new Set();
+                const foods = [...newer.foods, ...other.foods].filter(f => !fSeen.has(f.id) && fSeen.add(f.id));
+                const wSeen = new Set();
+                const workouts = [...newer.workouts, ...other.workouts]
+                    .filter(w => { const k = `${w.date}|${w.plan}|${w.text}`; return !wSeen.has(k) && wSeen.add(k); })
+                    .sort((x, y) => String(y.date).localeCompare(String(x.date)));
+                return { ...newer, foods, logsByDate, workouts, profile: { ...newer.profile }, plans: { ...newer.plans }, activeLogDate: getTodayISO(), lastSync: a.lastSync || 0 };
+            }
+
+            // ---- Yedek klasörü (Chrome / Edge) ----
+            const BACKUP_LATEST = 'lions-war-son.json';
+            function idbOpen() {
+                return new Promise((res, rej) => {
+                    const r = indexedDB.open('lions-war', 1);
+                    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+                    r.onsuccess = () => res(r.result);
+                    r.onerror = () => rej(r.error);
+                });
+            }
+            async function idbGet(k) {
+                const db = await idbOpen();
+                return new Promise((res, rej) => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+            }
+            async function idbSet(k, v) {
+                const db = await idbOpen();
+                return new Promise((res, rej) => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = () => res(); t.onerror = () => rej(t.error); });
+            }
+            async function getBackupFolder(forcePick) {
+                let h = forcePick ? null : await idbGet('dir').catch(() => null);
+                if (!h) {
+                    if (!window.showDirectoryPicker) throw new Error('nosupport');
+                    h = await window.showDirectoryPicker({ mode: 'readwrite' });
+                    await idbSet('dir', h).catch(() => {});
+                }
+                if ((await h.queryPermission({ mode: 'readwrite' })) !== 'granted' && (await h.requestPermission({ mode: 'readwrite' })) !== 'granted') throw new Error('denied');
+                return h;
+            }
+            async function readLatest(dir) {
+                try {
+                    const fh = await dir.getFileHandle(BACKUP_LATEST);
+                    return normalizeState(JSON.parse(await (await fh.getFile()).text()));
+                } catch (e) {
+                    if (e.name === 'NotFoundError') return null;
+                    throw e;
+                }
+            }
+            async function writeBackup(dir, name, text) {
+                const fh = await dir.getFileHandle(name, { create: true });
+                const w = await fh.createWritable();
+                await w.write(text);
+                await w.close();
+            }
+            async function syncWithFolder(forcePick) {
+                try {
+                    const dir = await getBackupFolder(forcePick);
+                    const remote = await readLatest(dir);
+                    if (remote) state = mergeStates(state, remote);
+                    state.lastSync = Date.now();
+                    saveState();
+                    const text = JSON.stringify(state, null, 2);
+                    await writeBackup(dir, BACKUP_LATEST, text);
+                    await writeBackup(dir, `lions-war-yedek-${getTodayISO()}.json`, text);
+                    renderAll();
+                    showToast(`Eşitlendi: ${state.workouts.length} antrenman, ${Object.keys(state.logsByDate).length} günlük beslenme kaydı.`);
+                } catch (e) {
+                    if (e.name === 'AbortError') return;
+                    if (e.message === 'nosupport') return showToast('Bu tarayıcı klasör erişimini desteklemiyor. Chrome/Edge kullan ya da JSON İndir/Yükle ile yedekle.');
+                    if (e.message === 'denied') return showToast('Klasör izni verilmedi.');
+                    showToast('Klasörle eşitlenemedi: ' + (e.message || e.name));
+                }
+            }
+            function renderSyncInfo() {
+                const el = document.getElementById('sync-info');
+                if (!el) return;
+                const old = !state.lastSync || (Date.now() - state.lastSync) > 3 * 864e5;
+                el.className = 'text-[11px] mt-1 ' + (old ? 'text-amber-400' : 'text-slate-500');
+                el.textContent = state.lastSync
+                    ? 'Son eşitleme: ' + new Date(state.lastSync).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+                    : 'Henüz yedek klasörüyle eşitlenmedi';
+            }
+
+            function calculateMetrics() {
+                const p = state.profile;
+                const waist = Math.max(p.waist || 90, (p.neck || 35) + 1);
+                const bfRaw = 495 / (1.0324 - 0.19077 * Math.log10(waist - p.neck) + 0.15456 * Math.log10(p.height)) - 450;
+                const bodyFat = Math.max(5, Math.min(45, Number.isFinite(bfRaw) ? bfRaw : 22));
+                const lbm = p.weight * (1 - bodyFat / 100);
+                const bmr = 10 * p.weight + 6.25 * p.height - 5 * p.age + 5;
+                const tdee = Math.round(bmr * 1.45);
+                const targetProtein = Math.round(lbm * 2.1);
+
+                const dateKey = state.activeLogDate || getTodayISO();
+                const dayLog = state.logsByDate[dateKey] || [];
+                const totals = dayLog.reduce((acc, item) => {
+                    acc.kcal += item.kcal || 0;
+                    acc.p += item.p || 0;
+                    acc.c += item.c || 0;
+                    acc.f += item.f || 0;
+                    return acc;
+                }, { kcal: 0, p: 0, c: 0, f: 0 });
+
+                return { bodyFat, lbm, tdee, targetProtein, totals, dayLog };
+            }
+
+            function renderProfileAndKPIs() {
+                const p = state.profile;
+                document.getElementById('p-age').value = p.age;
+                document.getElementById('p-height').value = p.height;
+                document.getElementById('p-weight').value = p.weight;
+                document.getElementById('p-waist').value = p.waist;
+                document.getElementById('p-neck').value = p.neck;
+                document.getElementById('p-arm').value = p.arm;
+
+                const { bodyFat, lbm, tdee, targetProtein, totals } = calculateMetrics();
+                document.getElementById('kpi-bf').textContent = `${bodyFat.toFixed(1)}%`;
+                document.getElementById('kpi-lbm').textContent = `${lbm.toFixed(1)} kg`;
+                document.getElementById('kpi-kcal').textContent = `${Math.round(totals.kcal)} / ${tdee}`;
+                document.getElementById('kpi-protein').textContent = `${totals.p.toFixed(0)} / ${targetProtein} g`;
+                document.getElementById('kpi-carbs').textContent = `${totals.c.toFixed(0)} g`;
+                document.getElementById('kpi-fat').textContent = `${totals.f.toFixed(0)} g`;
+            }
+
+            function renderEggButtons() {
+                const wrap = document.getElementById('egg-buttons');
+                wrap.innerHTML = '';
+                for (let i = 1; i <= 6; i++) {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.textContent = i;
+                    btn.className = `w-7 h-7 rounded-lg text-xs font-bold transition ${
+                        i === selectedEggCount ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                    }`;
+                    btn.addEventListener('click', () => {
+                        selectedEggCount = i;
+                        renderEggButtons();
+                    });
+                    wrap.appendChild(btn);
+                }
+            }
+
+            function addFoodItem(item) {
+                const dateKey = state.activeLogDate || getTodayISO();
+                if (!state.logsByDate[dateKey]) state.logsByDate[dateKey] = [];
+                state.logsByDate[dateKey].push({ ...item, id: Date.now() + Math.random() });
+                saveState();
+                renderDailyLog();
+                renderProfileAndKPIs();
+                showToast(`${item.name} eklendi.`);
+            }
+
+            function renderFoods() {
+                const q = (document.getElementById('food-search').value || '').toLowerCase().trim();
+                const mult = parseFloat(document.getElementById('portion-mult').value || '1') || 1;
+                const list = document.getElementById('food-list');
+                const filtered = state.foods.filter(f => f.name.toLowerCase().includes(q));
+                list.innerHTML = filtered.map(f => `
+                    <button type="button" data-food-id="${esc(f.id)}" class="food-add-btn text-left p-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-800 transition flex items-center justify-between gap-2">
+                        <div>
+                            <div class="text-xs font-semibold text-white">${esc(f.name)}</div>
+                            <div class="text-[11px] text-slate-400">${(f.p * mult).toFixed(1)}g P · ${(f.c * mult).toFixed(1)}g K · ${(f.f * mult).toFixed(1)}g Y</div>
+                        </div>
+                        <span class="text-xs font-bold text-emerald-300 shrink-0">${Math.round(f.kcal * mult)} kcal</span>
+                    </button>
+                `).join('') || '<div class="text-xs text-slate-500 col-span-2">Eşleşen besin bulunamadı.</div>';
+
+                list.querySelectorAll('.food-add-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const f = state.foods.find(x => x.id === btn.dataset.foodId);
+                        if (!f) return;
+                        addFoodItem({
+                            name: `${f.name} (${mult}x)`,
+                            kcal: f.kcal * mult,
+                            p: f.p * mult,
+                            c: f.c * mult,
+                            f: f.f * mult
+                        });
+                    });
+                });
+            }
+
+            function renderDailyLog() {
+                const dateKey = state.activeLogDate || getTodayISO();
+                document.getElementById('log-date').value = dateKey;
+                const log = state.logsByDate[dateKey] || [];
+                const container = document.getElementById('daily-log-list');
+                if (!log.length) {
+                    container.innerHTML = '<div class="text-slate-500">Bu tarih için beslenme kaydı yok.</div>';
+                    return;
+                }
+                container.innerHTML = log.map((item, idx) => `
+                    <div class="flex items-center justify-between p-2 rounded-lg bg-slate-900/80 border border-slate-800/80">
+                        <div>
+                            <span class="text-white font-medium">${esc(item.name)}</span>
+                            <span class="text-slate-400 ml-2">${Math.round(item.kcal)} kcal · ${item.p.toFixed(1)}g P</span>
+                        </div>
+                        <button type="button" data-idx="${idx}" class="del-log-btn text-rose-400 hover:text-rose-300 px-2">Sil</button>
+                    </div>
+                `).join('');
+
+                container.querySelectorAll('.del-log-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const idx = Number(btn.dataset.idx);
+                        state.logsByDate[dateKey].splice(idx, 1);
+                        saveState();
+                        renderDailyLog();
+                        renderProfileAndKPIs();
+                    });
+                });
+            }
+
+            const EX_RULES = [
+                [/yürüyüş|koşu|cardio|kardiyo|bisiklet|eliptik|treadmill|\bbike\b|\brun(ning)?\b/, 'Kardiyo', []],
+                [/face ?pull|reverse ?fly|rear ?delt|arka omuz/, 'Arka Omuz (Deltoid)', ['Trapezius', 'Rhomboid']],
+                [/lateral|side raise|front raise|yan omuz|shoulder|overhead press|\bohp\b|military|arnold|upright row|omuz/, 'Omuz', ['Triceps']],
+                [/romanian|\brdl\b|leg curl|hamstring|good ?morning|stiff leg/, 'Hamstrings', ['Gluteus Maximus']],
+                [/deadlift|ölü kaldırma/, 'Sırt / Posterior', ['Gluteus Maximus', 'Erector Spinae']],
+                [/hip thrust|glute|kalça|bridge/, 'Gluteus Maximus', ['Hamstrings']],
+                [/leg extension/, 'Quadriceps', []],
+                [/squat|leg press|hack|lunge|step.?up|quad|bacak/, 'Quadriceps', ['Gluteus Maximus']],
+                [/calf|baldır/, 'Baldır', []],
+                [/tricep|pushdown|skull|french press|kickback|close.?grip bench|\bdips?\b/, 'Triceps', ['Göğüs']],
+                [/\brows?\b|pull.?down|pull.?up|chin.?up|\blats?\b|sırt|kanat|t-?bar|seated cable/, 'Sırt / Kanat', ['Biceps']],
+                [/curl|biceps|pazu|hammer/, 'Biceps', []],
+                [/bench|chest|göğüs|\bfly\b|\bflyes?\b|pec deck|push.?up|crossover|incline|decline|şınav/, 'Göğüs', ['Triceps', 'Anterior Deltoid']],
+                [/plank|crunch|karın|\babs?\b|sit.?up|leg raise|hanging raise/, 'Karın', []]
+            ];
+
+            function classifyExercise(line) {
+                const lowers = [line.toLowerCase(), line.toLocaleLowerCase('tr')];
+                const match = line.match(/(\d+)\s*[x×]\s*(\d+)/i);
+                const sets = match ? Number(match[1]) : null;
+                const reps = match ? Number(match[2]) : null;
+                const kgMatch = line.match(/(\d+(?:[.,]\d+)?)\s*kg/i);
+                const kg = kgMatch ? parseFloat(kgMatch[1].replace(',', '.')) : 0;
+                const volume = (sets && reps && kg) ? sets * reps * kg : 0;
+                const rule = EX_RULES.find(([rx]) => lowers.some(l => rx.test(l)));
+                const primary = rule ? rule[1] : 'Diğer';
+                const secondary = rule ? rule[2] : [];
+                return { line, sets, reps, kg, volume, primary, secondary, missingSetRep: !match };
+            }
+
+            function analyzeWorkout(date, day, planKey, rawText) {
+                const lines = rawText.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+                const parsed = lines.map(classifyExercise);
+                const missingCount = parsed.filter(x => x.missingSetRep && x.primary !== 'Kardiyo').length;
+                const totalVolume = parsed.reduce((a, b) => a + b.volume, 0);
+                const totalSets = parsed.reduce((a, b) => a + (b.sets || 0), 0);
+
+                const trLower = (v) => String(v).toLocaleLowerCase('tr');
+                const planTokens = trLower(state.plans[planKey] || '').split(/[,/]+/).map(t => t.trim()).filter(Boolean);
+                const trained = new Set(parsed.map(x => x.primary));
+                const PLAN_MAP = {
+                    'göğüs': ['Göğüs'], 'biceps': ['Biceps'], 'pazu': ['Biceps'], 'triceps': ['Triceps'],
+                    'omuz': ['Omuz', 'Arka Omuz (Deltoid)'], 'sırt': ['Sırt / Kanat', 'Sırt / Posterior'], 'kanat': ['Sırt / Kanat'],
+                    'bacak': ['Quadriceps', 'Hamstrings', 'Baldır', 'Gluteus Maximus'], 'karın': ['Karın'], 'kardiyo': ['Kardiyo']
+                };
+                const matched = planTokens.filter(t => (PLAN_MAP[t] || []).some(g => trained.has(g)) || trLower(rawText).includes(t));
+                const adherence = planTokens.length ? Math.round((matched.length / planTokens.length) * 100) : 100;
+
+                const dayLog = state.logsByDate[date] || [];
+                const dayKcal = Math.round(dayLog.reduce((a, b) => a + (b.kcal || 0), 0));
+                const dayProtein = Math.round(dayLog.reduce((a, b) => a + (b.p || 0), 0));
+                const estBurn = Math.round(totalSets * 8 + (rawText.toLowerCase().includes('yürüyüş') ? 110 : 0));
+
+                const groups = {};
+                parsed.forEach(item => {
+                    groups[item.primary] = (groups[item.primary] || 0) + (item.sets || 0);
+                });
+
+                const coachNote =
+                    `${date} (${day}) seansında Program ${planKey} uyumun %${adherence} görünüyor. ` +
+                    `Tahmini olarak ~${estBurn} kcal civarı harcadın; bu tarihteki beslenmen ${dayKcal} kcal ve ${dayProtein}g protein seviyesinde. ` +
+                    `Tek başına günlük protein hedefi kas kaybını garanti etmez; uyku, toplam hacim ve ilerleme yükü birlikte belirleyici. ` +
+                    (missingCount ? `${missingCount} satırda set×tekrar eksik olduğu için uydurma değer atanmadı.` : 'Set ve tekrar verileri eksiksiz ayrıştırıldı.');
+
+                return { parsed, totalVolume, totalSets, adherence, estBurn, dayKcal, dayProtein, groups, coachNote };
+            }
+
+            function renderWorkoutAnalysis(report) {
+                const box = document.getElementById('workout-analysis');
+                if (!report) {
+                    box.innerHTML = 'Henüz analiz edilmiş bir antrenman seçilmedi.';
+                    return;
+                }
+                const groupChips = Object.entries(report.groups)
+                    .map(([k, v]) => `<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-200">${esc(k)}: ${esc(v)} set</span>`)
+                    .join(' ');
+
+                box.innerHTML = `
+                    <p class="p-3 rounded-xl bg-sky-500/10 border border-sky-500/25 text-slate-100 leading-relaxed">${esc(report.coachNote)}</p>
+                    <div class="flex flex-wrap gap-1.5">${groupChips}</div>
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="p-2 rounded-lg bg-slate-900">Toplam Hacim<div class="font-bold text-white">${Math.round(report.totalVolume)} kg</div></div>
+                        <div class="p-2 rounded-lg bg-slate-900">Uyum<div class="font-bold text-emerald-300">%${report.adherence}</div></div>
+                        <div class="p-2 rounded-lg bg-slate-900">Tahmini Harcama<div class="font-bold text-amber-300">~${report.estBurn} kcal</div></div>
+                    </div>
+                `;
+            }
+
+            function renderWorkoutHistory() {
+                const list = document.getElementById('workout-history');
+                if (!state.workouts.length) {
+                    list.innerHTML = '<div class="text-slate-500">Kayıtlı antrenman yok.</div>';
+                    return;
+                }
+                list.innerHTML = state.workouts.map((w, idx) => `
+                    <button type="button" data-idx="${idx}" class="wo-hist-btn w-full text-left p-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 flex items-center justify-between">
+                        <span class="font-medium text-white">${esc(w.date)} · ${esc(w.day)} (Program ${esc(w.plan)})</span>
+                        <span class="text-emerald-300">%${w.report.adherence}</span>
+                    </button>
+                `).join('');
+
+                list.querySelectorAll('.wo-hist-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const w = state.workouts[Number(btn.dataset.idx)];
+                        if (w) renderWorkoutAnalysis(w.report);
+                    });
+                });
+            }
+
+            function initEvents() {
+                const tabDash = document.getElementById('tab-dashboard');
+                const tabWo = document.getElementById('tab-workout');
+                const viewDash = document.getElementById('view-dashboard');
+                const viewWo = document.getElementById('view-workout');
+
+                tabDash.addEventListener('click', () => {
+                    viewDash.classList.remove('hidden');
+                    viewWo.classList.add('hidden');
+                    tabDash.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sky-500 text-slate-950 transition';
+                    tabWo.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition';
+                });
+                tabWo.addEventListener('click', () => {
+                    viewWo.classList.remove('hidden');
+                    viewDash.classList.add('hidden');
+                    tabWo.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sky-500 text-slate-950 transition';
+                    tabDash.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition';
+                });
+
+                document.getElementById('btn-save-profile').addEventListener('click', () => {
+                    state.profile = {
+                        age: Number(document.getElementById('p-age').value) || 37,
+                        height: Number(document.getElementById('p-height').value) || 168,
+                        weight: Number(document.getElementById('p-weight').value) || 75,
+                        waist: Number(document.getElementById('p-waist').value) || 99,
+                        neck: Number(document.getElementById('p-neck').value) || 37,
+                        arm: Number(document.getElementById('p-arm').value) || 34
+                    };
+                    saveState();
+                    renderProfileAndKPIs();
+                    showToast('Vücut ölçüleri kaydedildi.');
+                });
+
+                document.getElementById('btn-add-eggs').addEventListener('click', () => {
+                    addFoodItem({
+                        name: `Haşlanmış Yumurta (${selectedEggCount} adet)`,
+                        kcal: 78 * selectedEggCount,
+                        p: 6.3 * selectedEggCount,
+                        c: 0.6 * selectedEggCount,
+                        f: 5.3 * selectedEggCount
+                    });
+                });
+
+                document.getElementById('food-search').addEventListener('input', renderFoods);
+                document.getElementById('portion-mult').addEventListener('change', renderFoods);
+
+                document.getElementById('custom-food-form').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const name = document.getElementById('cf-name').value.trim();
+                    const kcal = Number(document.getElementById('cf-kcal').value) || 0;
+                    const p = Number(document.getElementById('cf-p').value) || 0;
+                    const c = Number(document.getElementById('cf-c').value) || 0;
+                    if (!name) return;
+                    const newFood = { id: 'custom_' + Date.now(), name, kcal, p, c, f: 0 };
+                    state.foods.unshift(newFood);
+                    addFoodItem({ name, kcal, p, c, f: 0 });
+                    e.target.reset();
+                    renderFoods();
+                });
+
+                document.getElementById('log-date').addEventListener('change', (e) => {
+                    state.activeLogDate = e.target.value || getTodayISO();
+                    saveState();
+                    renderDailyLog();
+                    renderProfileAndKPIs();
+                });
+                document.getElementById('btn-log-today').addEventListener('click', () => {
+                    state.activeLogDate = getTodayISO();
+                    saveState();
+                    renderDailyLog();
+                    renderProfileAndKPIs();
+                });
+                document.getElementById('btn-log-yesterday').addEventListener('click', () => {
+                    state.activeLogDate = getYesterdayISO();
+                    saveState();
+                    renderDailyLog();
+                    renderProfileAndKPIs();
+                });
+                document.getElementById('btn-clear-log').addEventListener('click', () => {
+                    const key = state.activeLogDate || getTodayISO();
+                    state.logsByDate[key] = [];
+                    saveState();
+                    renderDailyLog();
+                    renderProfileAndKPIs();
+                    showToast('Seçili günün beslenme kaydı temizlendi.');
+                });
+
+                document.getElementById('wo-date').value = getTodayISO();
+                document.getElementById('btn-wo-today').addEventListener('click', () => { document.getElementById('wo-date').value = getTodayISO(); });
+                document.getElementById('btn-wo-yesterday').addEventListener('click', () => { document.getElementById('wo-date').value = getYesterdayISO(); });
+
+                document.getElementById('plan-a').value = state.plans.A;
+                document.getElementById('plan-b').value = state.plans.B;
+                document.getElementById('btn-save-plans').addEventListener('click', () => {
+                    state.plans.A = document.getElementById('plan-a').value.trim();
+                    state.plans.B = document.getElementById('plan-b').value.trim();
+                    saveState();
+                    showToast('Program A ve B kaydedildi.');
+                });
+
+                document.getElementById('btn-save-workout').addEventListener('click', () => {
+                    const date = document.getElementById('wo-date').value || getTodayISO();
+                    const day = document.getElementById('wo-day').value;
+                    const plan = document.getElementById('wo-plan').value;
+                    const text = document.getElementById('wo-text').value.trim();
+                    if (!text) return showToast('Önce antrenman hareketlerini yaz.');
+                    const report = analyzeWorkout(date, day, plan, text);
+                    state.workouts.unshift({ date, day, plan, text, report });
+                    saveState();
+                    renderWorkoutAnalysis(report);
+                    renderWorkoutHistory();
+                    showToast('Antrenman kaydedildi ve analiz edildi.');
+                });
+
+                document.getElementById('btn-export').addEventListener('click', () => {
+                    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `lions-war-yedek-${getTodayISO()}.json`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                });
+
+                document.getElementById('input-import').addEventListener('change', (e) => {
+                    const file = e.target.files && e.target.files[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                        try {
+                            const data = JSON.parse(reader.result);
+                            state = mergeStates(state, normalizeState(data));
+                            saveState();
+                            renderAll();
+                            showToast('JSON yedeği mevcut verilerle birleştirildi.');
+                        } catch (_) {
+                            showToast('Geçersiz JSON dosyası.');
+                        }
+                    };
+                    reader.readAsText(file);
+                });
+
+                document.getElementById('btn-folder-sync').addEventListener('click', () => syncWithFolder(false));
+                document.getElementById('btn-folder-pick').addEventListener('click', () => syncWithFolder(true));
+
+                document.getElementById('btn-print-report').addEventListener('click', () => {
+                    window.print();
+                });
+            }
+
+            function renderAll() {
+                renderSyncInfo();
+                renderProfileAndKPIs();
+                renderEggButtons();
+                renderFoods();
+                renderDailyLog();
+                renderWorkoutHistory();
+                if (state.workouts.length) {
+                    renderWorkoutAnalysis(state.workouts[0].report);
+                }
+            }
+
+            window.getLionswayMuscleStats = (aliases) => {
+                const totals = {};
+                (state.workouts || []).forEach(w => {
+                    const groups = (w.report && w.report.groups) || {};
+                    Object.entries(groups).forEach(([name, sets]) => {
+                        if ((aliases || []).some(a => name.toLocaleLowerCase('tr').includes(a.toLocaleLowerCase('tr')) || a.toLocaleLowerCase('tr').includes(name.toLocaleLowerCase('tr')))) totals[name] = (totals[name] || 0) + Number(sets || 0);
+                    });
+                });
+                return { sessions: (state.workouts || []).length, sets: Object.values(totals).reduce((a,b)=>a+b,0), groups: totals };
+            };
+            initEvents();
+            renderAll();
+        })();
+    </script>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+(() => {
+  const canvas = document.getElementById('anatomy-canvas');
+  if (!canvas) return;
+  const loading = document.getElementById('anatomy-loading');
+  const errorBox = document.getElementById('anatomy-error');
+  const nameEl = document.getElementById('muscle-name');
+  const roleEl = document.getElementById('muscle-role');
+  const search = document.getElementById('anatomy-search');
+  const results = document.getElementById('anatomy-search-results');
+  const MODEL_URL = 'https://cdn.jsdelivr.net/gh/Charleeh/ecorche@main/model/ecorche.glb';
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x070b13);
+  const camera = new THREE.PerspectiveCamera(34, 1, 0.01, 100);
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:false });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.07;
+  controls.minDistance = 1.1;
+  controls.maxDistance = 8;
+  controls.target.set(0, 0.9, 0);
+  scene.add(new THREE.HemisphereLight(0xdceaff, 0x25131b, 2.0));
+  const key = new THREE.DirectionalLight(0xffffff, 3.0); key.position.set(3, 5, 4); scene.add(key);
+  const fill = new THREE.DirectionalLight(0x8baeff, 1.25); fill.position.set(-4, 2, -3); scene.add(fill);
+  const rim = new THREE.DirectionalLight(0xff8a78, 1.0); rim.position.set(0, 1, -4); scene.add(rim);
+  const floor = new THREE.GridHelper(3, 18, 0x243247, 0x172234); floor.position.y = -0.005; scene.add(floor);
+
+  let modelRoot = null;
+  let meshes = [];
+  let selectedKey = '';
+  let selectedMeshes = [];
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+  const originalMaterials = new WeakMap();
+  const TR = [
+    [/pectoralis|chest/i,'Göğüs kasları','İtme hareketleri ve omuzun yatay adduksiyonu'],
+    [/deltoid/i,'Omuz (Deltoid)','Kolun öne, yana ve arkaya kaldırılması'],
+    [/biceps brachii|brachialis/i,'Biceps / Pazu','Dirsek fleksiyonu ve ön kol kontrolü'],
+    [/triceps/i,'Triceps','Dirsek ekstansiyonu ve itiş hareketleri'],
+    [/brachioradialis|forearm|flexor.*carpi|extensor.*carpi/i,'Ön kol kasları','Kavrama, bilek ve parmak kontrolü'],
+    [/rectus abdominis/i,'Düz karın kası','Gövde fleksiyonu ve gövde stabilitesi'],
+    [/oblique/i,'Oblik karın kasları','Gövde rotasyonu ve yana eğilme'],
+    [/trapezius/i,'Trapez','Kürek kemiği hareketleri ve üst sırt desteği'],
+    [/latissimus dorsi/i,'Kanat (Latissimus dorsi)','Çekiş ve omuz ekstansiyonu'],
+    [/rhomboid/i,'Romboid','Kürek kemiklerini geriye çekme'],
+    [/erector spinae|multifidus/i,'Omurga çevresi kasları','Gövde ekstansiyonu ve postür desteği'],
+    [/gluteus maximus/i,'Büyük kalça kası','Kalça ekstansiyonu ve kuvvet aktarımı'],
+    [/gluteus medius|gluteus minimus/i,'Orta / küçük kalça kası','Kalça stabilitesi ve bacağın yana açılması'],
+    [/quadriceps|vastus|rectus femoris/i,'Quadriceps (Ön bacak)','Diz ekstansiyonu'],
+    [/hamstring|biceps femoris|semitendinosus|semimembranosus/i,'Hamstring (Arka bacak)','Diz fleksiyonu ve kalça ekstansiyonu'],
+    [/gastrocnemius|soleus/i,'Baldır kasları','Ayak bileği plantar fleksiyonu'],
+    [/tibialis anterior/i,'Tibialis anterior (Ön baldır)','Ayak bileği dorsifleksiyonu'],
+    [/sternocleidomastoid|scalene/i,'Boyun kasları','Boyun hareketleri ve stabilitesi'],
+    [/adductor/i,'İç bacak (Adduktorlar)','Uyluğun orta hatta yaklaşması'],
+    [/iliopsoas|psoas/i,'Kalça fleksörleri','Kalçanın öne fleksiyonu']
+  ];
+  function normalize(s){ return (s||'').toString().toLowerCase().replace(/[_-]/g,' ').replace(/\s+/g,' ').trim(); }
+  function rawName(o){ return o.userData?.name || o.name || 'Anatomik yapı'; }
+  function groupKey(o){ const n=normalize((o.userData?.group||'')+' '+rawName(o)); for(const [rx,label] of TR) if(rx.test(n)) return label; return 'Diğer kaslar'; }
+  function describe(o){ const n=rawName(o); for(const [rx,label,role] of TR) if(rx.test(normalize(n))) return {name:label,role,latin:n}; return {name:n,role:'Seçilen anatomik yapının 3D yüzeyi.',latin:n}; }
+  function setSelected(key){
+    selectedKey=key; selectedMeshes=[];
+    meshes.forEach(o=>{ if(originalMaterials.has(o)){ o.material=originalMaterials.get(o); originalMaterials.delete(o); } });
+    meshes.forEach(o=>{
+      const same=groupKey(o)===key;
+      if(same){ selectedMeshes.push(o); originalMaterials.set(o,o.material); const src=o.material; o.material=Array.isArray(src)?src.map(m=>{const c=m.clone(); c.emissive=new THREE.Color(0xff4b55); c.emissiveIntensity=.42; return c;}):src.clone(); if(!Array.isArray(o.material)){o.material.emissive=new THREE.Color(0xff4b55);o.material.emissiveIntensity=.42;} }
+    });
+    const hit=meshes.find(o=>groupKey(o)===key);
+    if(hit){const d=describe(hit);nameEl.textContent=d.name;roleEl.textContent=`${d.role} · ${d.latin}`;}
+    const aliases = key==='Göğüs kasları'?['Göğüs']:key.includes('Kanat')?['Sırt / Kanat']:key.includes('Quadriceps')?['Quadriceps']:key.includes('Hamstring')?['Hamstrings']:key.includes('Büyük kalça')?['Gluteus Maximus']:key.includes('Omuz')?['Omuz','Arka Omuz']:key.includes('Biceps')?['Biceps']:key.includes('Triceps')?['Triceps']:[];
+    const stats=window.getLionswayMuscleStats?window.getLionswayMuscleStats(aliases):null;
+    if(stats && aliases.length){ roleEl.textContent += ` · Kayıtlı antrenman: ${stats.sets} set`; }
+  }
+  function resize(){ const w=canvas.clientWidth,h=canvas.clientHeight; if(!w||!h)return; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); }
+  function frame(){ requestAnimationFrame(frame); controls.update(); renderer.render(scene,camera); }
+  function showError(err){ loading.classList.add('hidden'); errorBox.classList.remove('hidden'); const p=errorBox.querySelector('p'); if(p) p.textContent='Tarayıcı 3D modülünü veya anatomi dosyasını yükleyemedi. İnternet bağlantısı ve CDN erişimini kontrol edip yeniden deneyin. Kayıtlarınız korunur.'; if(err) console.error('Lionsway 3D load failed:', err); }
+  function loadModel(){
+    loading.classList.remove('hidden'); errorBox.classList.add('hidden');
+    new GLTFLoader().load(MODEL_URL, gltf=>{
+      if(modelRoot) scene.remove(modelRoot);
+      modelRoot=gltf.scene; scene.add(modelRoot); meshes=[];
+      modelRoot.traverse(o=>{
+        if(!o.isMesh)return;
+        o.frustumCulled=true;
+        o.material=o.material.clone();
+        if(o.material){o.material.side=THREE.DoubleSide; o.material.roughness=Math.min(o.material.roughness??.8,.82);}
+        const layer=normalize(o.userData?.layer||'');
+        if(layer.includes('skeleton')){o.userData.kind='skeleton';o.visible=false;}
+        else if(layer.includes('muscle')){o.userData.kind='muscle';o.visible=layer.includes('superficial');meshes.push(o);}
+      });
+      const box=new THREE.Box3().setFromObject(modelRoot); const size=box.getSize(new THREE.Vector3()); const center=box.getCenter(new THREE.Vector3());
+      modelRoot.position.x-=center.x; modelRoot.position.z-=center.z; modelRoot.position.y-=box.min.y;
+      const sphere=new THREE.Sphere(); new THREE.Box3().setFromObject(modelRoot).getBoundingSphere(sphere);
+      controls.target.set(0,sphere.center.y,0); camera.position.set(0,sphere.center.y+0.15,sphere.radius*3.15); controls.minDistance=sphere.radius*1.35; controls.maxDistance=sphere.radius*7; controls.update();
+      document.getElementById('anatomy-count').textContent=`${meshes.length} seçilebilir kas parçası`;
+      loading.classList.add('hidden'); resize();
+    },xhr=>{ if(xhr.total) { const pct=Math.round(xhr.loaded/xhr.total*100); const msg=loading.querySelector('.text-xs'); if(msg) msg.textContent=`Anatomi modeli indiriliyor: %${pct}`; } },err=>{showError(err);});
+  }
+  function applyLayers(){
+    if(!modelRoot)return; const mode=document.getElementById('anatomy-layer').value; const skeleton=document.getElementById('anatomy-skeleton').value==='on';
+    modelRoot.traverse(o=>{if(!o.isMesh)return; const layer=normalize(o.userData?.layer||''); if(layer.includes('skeleton'))o.visible=skeleton; else if(layer.includes('superficial muscles'))o.visible=mode==='superficial'||mode==='all'; else if(layer.includes('deep muscles'))o.visible=mode==='deep'||mode==='all';});
+  }
+  function focusView(back){ const t=controls.target; const d=camera.position.distanceTo(t); camera.position.set(0,t.y+(back?0:.02),back?-d:d); controls.update(); }
+  function searchMuscles(q){
+    const term=normalize(q); results.innerHTML=''; if(!term){results.classList.add('hidden');return;}
+    const found=[...new Set(meshes.filter(o=>normalize(rawName(o)).includes(term)||normalize(groupKey(o)).includes(term)).map(o=>groupKey(o)))].slice(0,12);
+    if(!found.length){results.innerHTML='<div class="px-3 py-2 text-xs text-slate-500">Eşleşme bulunamadı.</div>';}
+    else found.forEach(k=>{const b=document.createElement('button');b.type='button';b.textContent=k;b.addEventListener('click',()=>{setSelected(k);results.classList.add('hidden');search.value=k;});results.appendChild(b);});
+    results.classList.remove('hidden');
+  }
+  canvas.addEventListener('click',e=>{
+    const r=canvas.getBoundingClientRect(); pointer.x=((e.clientX-r.left)/r.width)*2-1; pointer.y=-((e.clientY-r.top)/r.height)*2+1; raycaster.setFromCamera(pointer,camera);
+    const hits=raycaster.intersectObjects(meshes.filter(o=>o.visible),false); if(hits.length)setSelected(groupKey(hits[0].object));
+  });
+  document.getElementById('anatomy-layer').addEventListener('change',applyLayers);
+  document.getElementById('anatomy-skeleton').addEventListener('change',applyLayers);
+  document.getElementById('btn-rotate-front').addEventListener('click',()=>focusView(false));
+  document.getElementById('btn-rotate-back').addEventListener('click',()=>focusView(true));
+  document.getElementById('btn-rotate-front-top')?.addEventListener('click',()=>focusView(false));
+  document.getElementById('btn-rotate-back-top')?.addEventListener('click',()=>focusView(true));
+  document.getElementById('btn-anatomy-reset').addEventListener('click',()=>{if(modelRoot){const b=new THREE.Box3().setFromObject(modelRoot),sp=b.getBoundingSphere(new THREE.Sphere());controls.target.copy(sp.center);camera.position.set(0,sp.center.y+0.15,sp.radius*3.15);controls.update();}});
+  document.getElementById('anatomy-retry').addEventListener('click',loadModel);
+  search.addEventListener('input',()=>searchMuscles(search.value));
+  document.addEventListener('click',e=>{if(!e.target.closest('#anatomy-search')&&!e.target.closest('#anatomy-search-results'))results.classList.add('hidden');});
+  window.addEventListener('resize',resize);
+  resize(); frame(); loadModel();
+})();
+</script>
+
+        <div class="text-[10px] text-slate-500 text-center px-3 pb-4">3D anatomi modeli: Écorché · CC BY-SA 4.0 · BodyParts3D ve Z-Anatomy tabanlı. Eğitim ve görselleştirme amaçlıdır; klinik tanı aracı değildir.</div>
+</body>
+</html>
