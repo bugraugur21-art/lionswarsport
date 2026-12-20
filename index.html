@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LW Sport — Lionsway Performance System</title>
+    <meta name="theme-color" content="#05080f" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="LW Sport" />
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="icon" type="image/jpeg" href="./Gemini_Generated_Image_7a7d4ab53f72e6c2.jpeg" />
+    <link rel="apple-touch-icon" href="./Gemini_Generated_Image_7a7d4ab53f72e6c2.jpeg" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cinzel:wght@700;900&family=Caveat:wght@500;700&display=swap');
+
+        :root {
+            --bg-main: #05080f;
+            --border-subtle: rgba(56, 189, 248, 0.18);
+            --text-main: #e2e8f0;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+        html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: radial-gradient(circle at top, #0c1f3d 0%, var(--bg-main) 62%);
+            color: var(--text-main);
+            min-height: 100vh;
+            width: 100%;
+            min-width: 320px;
+            overflow-x: hidden;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        .glass-card {
+            background: linear-gradient(180deg, rgba(13, 25, 46, 0.9) 0%, rgba(7, 12, 22, 0.97) 100%);
+            border: 1px solid var(--border-subtle);
+            border-radius: 1rem;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+            min-width: 0;
+        }
+
+        #lion-intro {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: radial-gradient(circle at 50% 42%, #0d2447 0%, #050912 58%, #020306 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1.5rem;
+            padding: max(20px, env(safe-area-inset-top)) 18px max(20px, env(safe-area-inset-bottom));
+            transition: opacity 0.55s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.55s;
+        }
+        #lion-intro.intro-exit {
+            opacity: 0;
+            transform: scale(1.08);
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .lion-icon-btn {
+            position: relative;
+            width: clamp(190px, 46vw, 250px);
+            aspect-ratio: 1 / 1;
+            border-radius: 2.25rem;
+            padding: 0;
+            border: 2px solid rgba(56, 189, 248, 0.65);
+            background: radial-gradient(circle at 30% 25%, #112a52 0%, #060b14 75%);
+            overflow: hidden;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            box-shadow:
+                0 24px 50px rgba(0, 0, 0, 0.9),
+                0 0 42px rgba(14, 165, 233, 0.35),
+                inset 0 1px 0 rgba(186, 230, 253, 0.45);
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+        }
+        .lion-icon-btn:hover,
+        .lion-icon-btn:focus-visible {
+            transform: scale(1.05) translateY(-2px);
+            box-shadow: 0 28px 60px rgba(0, 0, 0, 0.95), 0 0 64px rgba(56, 189, 248, 0.6);
+            outline: none;
+        }
+        #lion-intro.unlocking .lion-icon-btn {
+            transform: scale(1.2);
+            opacity: 0;
+            transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.42s ease;
+        }
+        .artist-signature {
+            font-family: 'Caveat', cursive;
+            letter-spacing: 0.06em;
+            transform: rotate(-3deg);
+            display: inline-block;
+        }
+
+        @media print {
+            body { background: #fff !important; color: #000 !important; padding: 0 !important; }
+            .no-print, #lion-intro { display: none !important; }
+            .glass-card { background: #fff !important; border: 1px solid #cbd5e1 !important; box-shadow: none !important; color: #000 !important; }
+            #view-dashboard, #view-nutrition, #view-workout { display: block !important; }
+            * { color: #000 !important; }
+        }
+
+        @media (max-width: 767px) {
+            body { padding: 10px 10px calc(18px + env(safe-area-inset-bottom)) !important; }
+            header.glass-card { padding: 12px !important; }
+            #kpi-section { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
+            #kpi-section > .glass-card { padding: 11px !important; }
+            input, select, textarea { min-height: 42px; font-size: 16px !important; max-width: 100%; }
+            button { min-height: 40px; }
+            #muscle-pills { flex-wrap: nowrap !important; overflow-x: auto; padding-bottom: 7px; }
+            #muscle-pills > * { flex: 0 0 auto; }
+            .lion-icon-btn { width: min(64vw, 220px); border-radius: 28px; }
+        }
+    </style>
+</head>
+<body class="p-3 sm:p-5 lg:p-6">
+    <!-- GİRİŞ EKRANI -->
+    <div id="lion-intro" role="dialog" aria-label="LW Sport giriş ekranı">
+        <button id="btn-lion-seal" class="lion-icon-btn flex items-center justify-center" type="button" aria-label="LW Sport'a gir">
+            <img
+                id="lion-intro-img"
+                src="./Gemini_Generated_Image_7a7d4ab53f72e6c2.jpeg"
+                alt="LW Sport Amblemi"
+                class="w-full h-full object-cover"
+            />
+        </button>
+        <div class="text-center px-4">
+            <div class="mt-1">
+                <span class="artist-signature text-2xl sm:text-3xl text-sky-300/90">Buğra Uğur</span>
+            </div>
+            <p class="text-[11px] tracking-[0.26em] text-sky-200/55 mt-3 uppercase">Girmek için ambleme dokun</p>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto space-y-5">
+        <!-- Üst Başlık ve Profil Seçici -->
+        <header class="glass-card p-3.5 sm:p-4 space-y-3 no-print">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="space-y-0.5">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="inline-flex h-2.5 w-2.5 rounded-full bg-sky-400 shadow-[0_0_8px_#38bdf8]"></span>
+                        <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">LW Sport</h1>
+                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 font-semibold">Lionsway · Train · Track · Improve</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400">Veriler cihazında (localStorage) profil bazlı saklanır · Yedek için Araçlar → JSON İndir</p>
+                </div>
+
+                <!-- Çok Kullanıcılı Profil Çubuğu -->
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <select id="profile-switcher" class="px-2.5 py-1.5 rounded-xl text-xs bg-slate-900 border border-sky-500/40 text-white font-semibold" aria-label="Aktif Profil"></select>
+                    <button id="btn-new-profile" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40">+ Yeni</button>
+                    <button id="btn-del-profile" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30">Sil</button>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button id="tab-dashboard" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sky-500 text-slate-950 transition">Ana Sayfa</button>
+                    <button id="tab-nutrition" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition">Beslenme</button>
+                    <button id="tab-workout" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition">Antrenman & Rehber</button>
+                </div>
+                <button id="btn-toggle-tools" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/25 transition">Araçlar</button>
+            </div>
+
+            <div id="tools-drawer" class="hidden pt-3 border-t border-slate-800 flex flex-wrap items-center gap-2">
+                <button id="btn-replay-intro" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30">Girişi İzle</button>
+                <button id="btn-export" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">JSON İndir</button>
+                <label class="px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">
+                    JSON Yükle
+                    <input id="input-import" type="file" accept="application/json" class="hidden" />
+                </label>
+                <button id="btn-print-report" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30">PDF / Yazdır</button>
+            </div>
+        </header>
+
+        <div id="toast-box" class="hidden glass-card px-4 py-2.5 text-sm text-emerald-300 border border-emerald-500/40 no-print"></div>
+        <div id="age-warning" class="hidden glass-card px-4 py-2.5 text-xs text-amber-200 border border-amber-500/50 bg-amber-500/10 no-print">
+            18 yaş altı kullanıcılar için yetişkinlere yönelik otomatik kalori/makro hedefleri kesin öneri değildir. Beslenme ve antrenman planı için uzman değerlendirmesi önerilir.
+        </div>
+
+        <!-- KPI Özeti -->
+        <section id="kpi-section" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            <div class="glass-card p-3.5">
+                <div class="text-[10px] uppercase tracking-wider text-slate-400">Tahmini Yağ</div>
+                <div id="kpi-bf" class="text-xl font-bold text-rose-300 mt-1">--%</div>
+            </div>
+            <div class="glass-card p-3.5">
+                <div class="text-[10px] uppercase tracking-wider text-slate-400">Yağsız Kütle</div>
+                <div id="kpi-lbm" class="text-xl font-bold text-sky-300 mt-1">-- kg</div>
+            </div>
+            <div class="glass-card p-3.5">
+                <div class="text-[10px] uppercase tracking-wider text-slate-400">Günlük Kalori</div>
+                <div id="kpi-kcal" class="text-xl font-bold text-emerald-300 mt-1">0 / --</div>
+            </div>
+            <div class="glass-card p-3.5">
+                <div class="text-[10px] uppercase tracking-wider text-slate-400">Protein</div>
+                <div id="kpi-protein" class="text-xl font-bold text-amber-300 mt-1">0 / -- g</div>
+            </div>
+            <div class="glass-card p-3.5">
+                <div class="text-[10px] uppercase tracking-wider text-slate-400">Karbonhidrat</div>
+                <div id="kpi-carbs" class="text-xl font-bold text-indigo-300 mt-1">0 g</div>
+            </div>
+            <div class="glass-card p-3.5">
+                <div class="text-[10px] uppercase tracking-wider text-slate-400">Yağ</div>
+                <div id="kpi-fat" class="text-xl font-bold text-fuchsia-300 mt-1">0 g</div>
+            </div>
+        </section>
+
+        <!-- SEKME 1: ANA SAYFA -->
+        <main id="view-dashboard" class="space-y-4 sm:space-y-5">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+                <section class="lg:col-span-5 glass-card p-4 space-y-3 no-print">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-sm font-bold text-white">Profil & Vücut Ölçüleri (US Navy)</h2>
+                        <button id="btn-save-profile" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 text-slate-950 hover:bg-emerald-400">Kaydet & Arşivle</button>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2.5 text-xs">
+                        <label class="space-y-1 col-span-2">
+                            <span class="text-sky-300 font-semibold">Ad Soyad</span>
+                            <input id="p-name" type="text" placeholder="Örn: Sporcu Adı" class="w-full px-2.5 py-2 rounded-lg bg-slate-900 border border-sky-500/40 text-white" />
+                        </label>
+                        <label class="space-y-1">
+                            <span class="text-sky-300 font-semibold">Cinsiyet</span>
+                            <select id="p-gender" class="w-full px-2 py-2 rounded-lg bg-slate-900 border border-sky-500/40 text-white">
+                                <option value="male">Erkek</option>
+                                <option value="female">Kadın</option>
+                            </select>
+                        </label>
+                        <label class="space-y-1">
+                            <span class="text-slate-400">Yaş</span>
+                            <input id="p-age" type="number" class="w-full px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white" />
+                        </label>
+                        <label class="space-y-1">
+                            <span class="text-slate-400">Boy (cm)</span>
+                            <input id="p-height" type="number" class="w-full px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white" />
+                        </label>
+                        <label class="space-y-1">
+                            <span class="text-slate-400">Kilo (kg)</span>
+                            <input id="p-weight" type="number" step="0.1" class="w-full px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white" />
+                        </label>
+                        <label class="space-y-1">
+                            <span class="text-slate-400">Bel (cm)</span>
+                            <input id="p-waist" type="number" step="0.5" class="w-full px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white" />
+                        </label>
+                        <label class="space-y-1">
+                            <span class="text-slate-400">Boyun (cm)</span>
+                            <input id="p-neck" type="number" step="0.5" class="w-full px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white" />
+                        </label>
+                        <label id="hip-wrap" class="space-y-1 hidden">
+                            <span class="text-pink-300 font-semibold">Kalça (cm)</span>
+                            <input id="p-hip" type="number" step="0.5" class="w-full px-2.5 py-2 rounded-lg bg-slate-900 border border-pink-500/40 text-white" />
+                        </label>
+                        <label class="space-y-1">
+                            <span class="text-slate-400">Kol (cm)</span>
+                            <input id="p-arm" type="number" step="0.5" class="w-full px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white" />
+                        </label>
+                        <label class="space-y-1 col-span-2">
+                            <span class="text-emerald-300 font-semibold">Hedef Kilo (kg)</span>
+                            <input id="p-target-weight" type="number" step="0.1" class="w-full px-2.5 py-2 rounded-lg bg-slate-900 border border-emerald-500/40 text-white" />
+                        </label>
+                        <label class="space-y-1 col-span-3">
+                            <span class="text-amber-300 font-semibold">Manuel Kalori Hedefi (isteğe bağlı)</span>
+                            <input id="p-target-kcal" type="number" placeholder="Boşsa otomatik hesaplanır" class="w-full px-2.5 py-2 rounded-lg bg-slate-900 border border-amber-500/40 text-white" />
+                        </label>
+                    </div>
+                </section>
+
+                <section class="lg:col-span-7 space-y-4">
+                    <div class="glass-card p-4 space-y-3 no-print">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="text-sm font-bold text-white">TDEE & Günlük Protein Hesaplayıcı</h3>
+                                <p class="text-[11px] text-slate-400">Kadın/Erkek Mifflin-St Jeor · Ölçüler ve KPI şeridiyle anlık senkron.</p>
+                            </div>
+                            <button id="btn-calc-tdee" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-500 text-slate-950">Hesapla</button>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-2 gap-2.5 text-xs">
+                            <label class="space-y-1">
+                                <span class="text-slate-400">Aktivite Seviyesi</span>
+                                <select id="calc-activity" class="w-full px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white">
+                                    <option value="1.2">Masa başı (1.2)</option>
+                                    <option value="1.375">Hafif (1-3 gün)</option>
+                                    <option value="1.55" selected>Orta (3-5 gün)</option>
+                                    <option value="1.725">Yoğun (6-7 gün)</option>
+                                </select>
+                            </label>
+                            <label class="space-y-1">
+                                <span class="text-slate-400">Fitness Hedefi</span>
+                                <select id="calc-goal" class="w-full px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white">
+                                    <option value="cut">Yağ Yakımı (Cut)</option>
+                                    <option value="maintain">Kilo Koruma</option>
+                                    <option value="bulk">Kas Kazanımı (Bulk)</option>
+                                </select>
+                            </label>
+                        </div>
+                        <div id="calc-result" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs pt-1"></div>
+                    </div>
+
+                    <div class="glass-card p-4 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="text-sm font-bold text-white">İlerleme Grafiği</h3>
+                                <p class="text-[11px] text-slate-400">Kilo (sky), Bel (amber), Yağ % (rose)</p>
+                            </div>
+                            <span id="measurement-count" class="text-[11px] text-slate-400">0 kayıt</span>
+                        </div>
+                        <div id="progress-chart" class="rounded-xl bg-slate-950/80 border border-slate-800 p-2.5"></div>
+                        <div id="measurement-history" class="space-y-1.5 text-xs max-h-40 overflow-y-auto"></div>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- SEKME 2: BESLENME -->
+        <section id="view-nutrition" class="hidden space-y-4">
+            <div class="glass-card p-4 flex flex-wrap items-center justify-between gap-3 no-print">
+                <div class="flex items-center gap-3">
+                    <div>
+                        <div class="text-xs font-bold text-sky-300">Su Takibi</div>
+                        <div id="water-display" class="text-base font-extrabold text-white">0.00 L</div>
+                    </div>
+                    <button id="btn-water-add" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-sky-500 text-slate-950">+250 ml</button>
+                    <button id="btn-water-sub" type="button" class="px-2.5 py-1.5 rounded-lg text-xs bg-slate-800 text-slate-300">-250</button>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                    <button type="button" data-supp="d3" class="supp-btn px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-900 text-slate-300">D3</button>
+                    <button type="button" data-supp="vitc" class="supp-btn px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-900 text-slate-300">C Vit</button>
+                    <button type="button" data-supp="mg" class="supp-btn px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-900 text-slate-300">Magnezyum</button>
+                </div>
+            </div>
+
+            <div class="glass-card p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="text-sm font-bold text-white">Beslenme Girişi</h2>
+                    <div class="flex items-center gap-2 no-print">
+                        <button id="btn-log-today" class="px-2.5 py-1.5 rounded-lg text-xs bg-slate-800 text-slate-200">Bugün</button>
+                        <input id="log-date" type="date" class="px-2.5 py-1.5 rounded-lg text-xs bg-slate-900 border border-slate-700 text-white" />
+                    </div>
+                </div>
+
+                <!-- Yumurta Hızlı Ekle -->
+                <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 flex flex-wrap items-center justify-between gap-3 no-print">
+                    <div>
+                        <div class="text-xs font-bold text-amber-300">Yumurta Hızlı Ekle</div>
+                        <div class="text-[11px] text-slate-300">Tam: 78 kcal (6.3P) · Beyazı: 17 kcal (3.6P)</div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span id="egg-buttons" class="flex items-center gap-1"></span>
+                        <button id="btn-add-eggs" type="button" class="ml-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-400 text-slate-950 hover:bg-amber-300">Tam Ekle</button>
+                        <button id="btn-add-egg-whites" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-200 text-slate-950 hover:bg-white">Beyazı Ekle</button>
+                    </div>
+                </div>
+
+                <div id="meal-selector" class="flex flex-wrap gap-1.5 no-print"></div>
+                <div class="grid grid-cols-2 sm:grid-cols-12 gap-2 no-print">
+                    <select id="food-select" class="col-span-2 sm:col-span-5 px-3 py-2 rounded-xl text-xs bg-slate-900 border border-amber-500/40 text-white"></select>
+                    <input id="food-amount" type="number" step="0.1" min="0.1" value="100" class="col-span-1 sm:col-span-2 px-3 py-2 rounded-xl text-xs bg-slate-900 border border-slate-700 text-white" placeholder="Miktar" />
+                    <select id="food-unit" class="col-span-1 sm:col-span-2 px-2.5 py-2 rounded-xl text-xs bg-slate-900 border border-slate-700 text-white">
+                        <option value="gram" selected>gram</option>
+                        <option value="adet">adet</option>
+                        <option value="tabak">tabak</option>
+                        <option value="kase">kase</option>
+                        <option value="tatli_kasigi">tatlı kaşığı</option>
+                    </select>
+                    <button id="btn-add-selected-food" type="button" class="col-span-2 sm:col-span-3 px-3 py-2 rounded-xl text-xs font-bold bg-amber-400 text-slate-950">Listeye Ekle</button>
+                </div>
+                <p id="food-unit-hint" class="text-[11px] text-slate-400 no-print"></p>
+                <form id="custom-food-form" class="grid grid-cols-2 sm:grid-cols-6 gap-2 pt-2 border-t border-slate-800 no-print">
+                    <input id="cf-name" type="text" required placeholder="Yeni besin (100g)" class="col-span-2 px-2.5 py-2 rounded-lg text-xs bg-slate-900 border border-slate-700 text-white" />
+                    <input id="cf-kcal" type="number" required placeholder="Kcal" class="px-2.5 py-2 rounded-lg text-xs bg-slate-900 border border-slate-700 text-white" />
+                    <input id="cf-p" type="number" step="0.1" required placeholder="P (g)" class="px-2.5 py-2 rounded-lg text-xs bg-slate-900 border border-slate-700 text-white" />
+                    <input id="cf-c" type="number" step="0.1" required placeholder="K (g)" class="px-2.5 py-2 rounded-lg text-xs bg-slate-900 border border-slate-700 text-white" />
+                    <button type="submit" class="px-2.5 py-2 rounded-lg text-xs font-semibold bg-sky-500 text-slate-950">+ Ekle</button>
+                </form>
+            </div>
+
+            <div class="glass-card p-4 space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-bold text-white">Günlük Kayıtlar</h3>
+                    <button id="btn-clear-log" class="text-xs text-rose-300 hover:underline no-print">Günü Temizle</button>
+                </div>
+                <div id="daily-log-list" class="overflow-x-auto text-xs"></div>
+            </div>
+        </section>
+
+        <!-- SEKME 3: ANTRENMAN & REHBER -->
+        <section id="view-workout" class="hidden space-y-4">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                <div class="lg:col-span-6 space-y-4">
+                    <div class="glass-card p-4 space-y-3 no-print">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h2 class="text-sm font-bold text-white">Dinlenme & Raund Sayacı (Arka Planda Şaşmaz)</h2>
+                                <p id="timer-label" class="text-[11px] text-slate-400">Hazır</p>
+                            </div>
+                            <div id="timer-display" class="text-2xl sm:text-3xl font-black text-amber-300 tabular-nums">01:30</div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button type="button" data-timer="60" data-label="Dinlenme (60 sn)" class="timer-preset px-2.5 py-1.5 rounded-lg text-xs bg-slate-800 text-slate-200">60 sn</button>
+                            <button type="button" data-timer="90" data-label="Dinlenme (90 sn)" class="timer-preset px-2.5 py-1.5 rounded-lg text-xs bg-slate-800 text-slate-200">90 sn</button>
+                            <button type="button" data-timer="180" data-label="Boks Raundu (3 dk)" class="timer-preset px-2.5 py-1.5 rounded-lg text-xs bg-amber-500/20 text-amber-300 border border-amber-500/30">3 dk</button>
+                            <button id="btn-timer-start" type="button" class="ml-auto px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950">Başlat</button>
+                            <button id="btn-timer-reset" type="button" class="px-2.5 py-1.5 rounded-lg text-xs bg-slate-800 text-slate-300">Sıfırla</button>
+                        </div>
+                    </div>
+
+                    <div class="glass-card p-4 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-sm font-bold text-white">Antrenman Kaydı</h2>
+                            <input id="wo-date" type="date" class="px-2 py-1 rounded text-xs bg-slate-900 border border-slate-700 text-white" />
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <select id="wo-day" class="px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white">
+                                <option>Pazartesi</option><option>Salı</option><option>Çarşamba</option>
+                                <option>Perşembe</option><option>Cuma</option><option>Cumartesi</option><option>Pazar</option>
+                            </select>
+                            <select id="wo-plan" class="px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white">
+                                <option value="A">Program A</option>
+                                <option value="B">Program B</option>
+                            </select>
+                        </div>
+                        <textarea id="wo-text" rows="6" placeholder="Örn:&#10;Incline Press 4x10 60kg&#10;Lateral Raise 3x15 10kg&#10;Biceps Curl 3x12 14kg" class="w-full p-3 rounded-xl text-xs bg-slate-900 border border-slate-700 text-white"></textarea>
+                        <button id="btn-save-workout" class="w-full py-2.5 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950 hover:bg-emerald-400">Antrenmanı Kaydet</button>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-6 space-y-4">
+                    <div class="glass-card p-4 space-y-2.5">
+                        <h3 class="text-sm font-bold text-white">Program Şablonları (A & B)</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                            <input id="plan-a" type="text" class="px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white" placeholder="Program A" />
+                            <input id="plan-b" type="text" class="px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white" placeholder="Program B" />
+                        </div>
+                        <button id="btn-save-plans" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-500 text-slate-950">Programları Kaydet</button>
+                    </div>
+
+                    <div class="glass-card p-4 space-y-2">
+                        <h3 class="text-sm font-bold text-white">Antrenman Geçmişi</h3>
+                        <div id="workout-history" class="space-y-1.5 text-xs max-h-80 overflow-y-auto"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kas & Ekipman Rehberi (YouTube Bağlantılı) -->
+            <div class="glass-card p-4 space-y-4">
+                <div>
+                    <h2 class="text-base font-bold text-white">Kas & Ekipman Rehberi</h2>
+                    <p class="text-xs text-slate-400">Kas adını seç, alt başlıklarını gör ve bir harekete tıklayarak form tarifini ve YouTube videosunu aç.</p>
+                </div>
+                <div id="muscle-pills" class="flex flex-wrap gap-2"></div>
+                <div id="muscle-guide-content" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+                <div id="exercise-detail-card" class="p-4 rounded-2xl bg-slate-950/90 border border-sky-500/30 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <span id="ex-detail-gear" class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-500/20 text-sky-300">REHBER</span>
+                            <h3 id="ex-detail-title" class="text-base font-extrabold text-white mt-1">Bir hareket seç</h3>
+                        </div>
+                        <span id="ex-detail-sub" class="text-xs text-amber-300"></span>
+                    </div>
+                    <div class="space-y-3 text-xs">
+                        <p id="ex-detail-note" class="text-slate-200 leading-relaxed bg-slate-900/70 p-3 rounded-xl border border-slate-800">Hareket kartına tıkladığında form notları ve adımları burada görünür.</p>
+                        <div>
+                            <div class="text-[11px] font-semibold text-sky-300 mb-1.5 uppercase tracking-wider">Adım Adım Yapılış</div>
+                            <ol id="ex-detail-steps" class="list-decimal list-inside space-y-1.5 text-slate-300"></ol>
+                        </div>
+                        <div class="flex flex-wrap gap-2 pt-1">
+                            <a id="ex-detail-yt" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-500 hover:bg-rose-400 text-white transition flex items-center gap-1.5">
+                                <span>▶</span> YouTube'da Formu İzle
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        (function () {
+            const STORE_KEY = 'lw_sport_v2_profiles';
+            const LEGACY_KEY = 'lionsway_body_intel_v1';
+            const MEALS = ['Kahvaltı', '1. Ara Öğün', 'Öğle Yemeği', '2. Ara Öğün', 'Akşam Yemeği'];
+            const DEFAULT_FOODS = [
+                { id: 'chicken', name: 'Tavuk Göğsü Izgara', kcal: 165, p: 31, c: 0, f: 3.6 },
+                { id: 'egg', name: 'Tam Yumurta', kcal: 155, p: 13, c: 1.1, f: 11 },
+                { id: 'whey', name: 'Whey Protein (100g baz)', kcal: 400, p: 82, c: 4.7, f: 6 },
+                { id: 'rice', name: 'Basmati Pirinç (Pişmiş)', kcal: 130, p: 2.7, c: 28, f: 0.3 },
+                { id: 'oats', name: 'Yulaf Ezmesi', kcal: 380, p: 13, c: 66, f: 7 },
+                { id: 'yogurt', name: 'Süzme Yoğurt', kcal: 115, p: 9, c: 4, f: 6.8 },
+                { id: 'salmon', name: 'Somon Fırın', kcal: 208, p: 20, c: 0, f: 13.4 },
+                { id: 'banana', name: 'Muz', kcal: 89, p: 1.1, c: 23, f: 0.3 },
+                { id: 'olive', name: 'Zeytinyağı', kcal: 884, p: 0, c: 0, f: 100 }
+            ];
+
+            const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+            const getTodayISO = () => {
+                const d = new Date();
+                return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            };
+
+            const emptyProfileData = (name = 'Yeni Profil') => ({
+                id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                profile: { name, gender: 'male', age: 25, height: 175, weight: 75, waist: 85, neck: 38, hip: 95, arm: 34, targetWeight: 70, targetKcal: '', activity: 1.55, goal: 'cut' },
+                plans: { A: 'Göğüs, Biceps, Bacak', B: 'Omuz, Triceps, Sırt' },
+                foods: DEFAULT_FOODS.slice(),
+                logsByDate: {},
+                dailyHabits: {},
+                measurements: [],
+                workouts: [],
+                activeLogDate: getTodayISO()
+            });
+
+            function showToast(msg) {
+                const box = document.getElementById('toast-box');
+                if (!box) return;
+                box.textContent = msg;
+                box.classList.remove('hidden');
+                clearTimeout(showToast._t);
+                showToast._t = setTimeout(() => box.classList.add('hidden'), 3000);
+            }
+
+            let rootStore;
+            function loadStore() {
+                try {
+                    const raw = localStorage.getItem(STORE_KEY);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && Array.isArray(parsed.profiles) && parsed.profiles.length) return parsed;
+                    }
+                    const legacyRaw = localStorage.getItem(LEGACY_KEY);
+                    if (legacyRaw) {
+                        const leg = JSON.parse(legacyRaw);
+                        const migrated = emptyProfileData(leg?.profile?.name || 'Buğra Uğur');
+                        migrated.profile = { ...migrated.profile, ...(leg.profile || {}) };
+                        migrated.plans = { ...migrated.plans, ...(leg.plans || {}) };
+                        if (Array.isArray(leg.foods) && leg.foods.length) migrated.foods = leg.foods;
+                        if (leg.logsByDate) migrated.logsByDate = leg.logsByDate;
+                        if (leg.dailyHabits) migrated.dailyHabits = leg.dailyHabits;
+                        if (Array.isArray(leg.measurements)) migrated.measurements = leg.measurements;
+                        if (Array.isArray(leg.workouts)) migrated.workouts = leg.workouts;
+                        return { activeId: migrated.id, profiles: [migrated] };
+                    }
+                } catch (_) {}
+                const first = emptyProfileData('Varsayılan Profil');
+                return { activeId: first.id, profiles: [first] };
+            }
+
+            rootStore = loadStore();
+            const saveStore = () => {
+                try { localStorage.setItem(STORE_KEY, JSON.stringify(rootStore)); }
+                catch (_) { showToast('Depolama uyarısı: kayıt yazılamadı.'); }
+            };
+            const getState = () => rootStore.profiles.find(x => x.id === rootStore.activeId) || rootStore.profiles[0];
+            let activeMeal = MEALS[0];
+            let activeMuscle = 'Omuz';
+            let selectedEggCount = 3;
+
+            const MUSCLE_GUIDE = {
+                'Omuz': [
+                    {
+                        sub: 'Ön & Yan Deltoid',
+                        items: [
+                            { gear: 'Dumbbell', name: 'Dumbbell Lateral Raise', note: 'Dirsekler hafif bükülü, omuz hizasına kadar kontrollü kaldır.', steps: ['Gövdeyi dik tut, omuzları geriye al.', 'Kolları yana doğru omuz hizasına kaldır.', 'Tepe noktada 1 sn bekleyip yavaşça indir.'] },
+                            { gear: 'Cable', name: 'Cable Lateral Raise', note: 'Kabloyu vücudun önünden geçirip sabit gerilimle yana aç.', steps: ['Makarayı en alt seviyeye ayarla.', 'Hafifçe öne eğilip kabloyu kavra.', 'Dirseği kilitlemeden yana doğru aç.'] },
+                            { gear: 'Makine', name: 'Machine Lateral Raise', note: 'Pedlere ön kolunla bastırıp trapezi devreye sokmadan aç.', steps: ['Koltuk yüksekliğini omuz hizana ayarla.', 'Dirsekleri pedlere yasla ve yana aç.', 'Yavaşça başlangıç konumuna dön.'] },
+                            { gear: 'Makine', name: 'Shoulder Press Machine', note: 'Sırtı sehpaya yasla, dirsekleri kilitlemeden yukarı it.', steps: ['Koltuk yüksekliğini tutamaçlar kulak hizasına gelecek şekilde ayarla.', 'Nefes vererek yukarı doğru it.', 'Kontrollü şekilde indir.'] },
+                            { gear: 'Dumbbell', name: 'Seated Dumbbell Shoulder Press', note: 'Sehpada belini destekleyerek ağırlıkları baş üstünde birleştir.', steps: ['Dumbbell’ları kulak hizasında tut.', 'Dirsekleri hafif önde tutarak yukarı it.', 'Omuz hizasına kadar yavaşça indir.'] }
+                        ]
+                    },
+                    {
+                        sub: 'Arka Deltoid & Trapez',
+                        items: [
+                            { gear: 'Cable', name: 'Face Pull', note: 'Halatı alnına doğru çekerek arka omuz ve rotator cuff’ı çalıştır.', steps: ['Makarayı göz hizasına ayarla.', 'Halatı yüzüne doğru çekip dirsekleri dışa aç.', 'Kürek kemiklerini 1 sn sıkıştır.'] },
+                            { gear: 'Dumbbell', name: 'Dumbbell Shrug', note: 'Omuzları çevirmeden doğrudan kulaklarına doğru yukarı çek.', steps: ['Ağırlıkları gövde yanında tut.', 'Omuzları düz yukarı kaldırıp bekle.', 'Yavaşça başlangıç pozisyonuna bırak.'] }
+                        ]
+                    }
+                ],
+                'Göğüs': [
+                    {
+                        sub: 'Orta & Üst Göğüs',
+                        items: [
+                            { gear: 'Makine', name: 'Chest Press Machine', note: 'Kürek kemiklerini sehpaya kilitleyip göğsü sıkarak it.', steps: ['Tutamaçları göğüs hizasına ayarla.', 'Nefes vererek ileri it.', 'Gerilimi kaybetmeden geri getir.'] },
+                            { gear: 'Makine', name: 'Incline Chest Press Machine', note: 'Üst göğüs liflerini hedefleyen açılı itiş.', steps: ['Omuzları aşağıda ve geride tut.', 'Üst göğsü sıkarak yukarı it.', 'Yavaşça indir.'] },
+                            { gear: 'Makine', name: 'Pec Deck Fly', note: 'Dirsekler hafif bükülü, kolları ortada birleştir.', steps: ['Sırtını pedden ayırma.', 'Kolları ortada birleştirip 1 sn sık.', 'Göğüste esneme hissedene kadar aç.'] }
+                        ]
+                    }
+                ],
+                'Sırt': [
+                    {
+                        sub: 'Kanat (Latissimus) & Orta Sırt',
+                        items: [
+                            { gear: 'Cable', name: 'Lat Pulldown', note: 'Barı göğsün üst kısmına çek, belini aşırı geriye eğme.', steps: ['Omuz genişliğinden biraz geniş tut.', 'Dirsekleri kalçana doğru çek.', 'Yavaşça yukarı salıp kanatları esnet.'] },
+                            { gear: 'Cable', name: 'Straight-Arm Cable Pulldown', note: 'Kolları düz tutup kalçaya doğru basarak kanadı izole et.', steps: ['Gövdeyi hafif öne eğ.', 'Dirsekleri kırmadan barı uyluklarına çek.', 'Kontrollü şekilde baş üstüne sal.'] },
+                            { gear: 'Dumbbell', name: 'Incline Dumbbell Row', note: 'Göğsü eğimli sehpaya yaslayıp bel yükünü sıfırlayarak çek.', steps: ['Göğsünü sehpaya daya.', 'Kürek kemiklerini sıkarak dirsekleri yukarı çek.', 'Yavaşça aşağı indir.'] },
+                            { gear: 'Makine', name: 'Plate-Loaded Row Machine', note: 'Orta sırt kalınlığı için göğüs destekli makine çekişi.', steps: ['Göğsünü pede yasla.', 'Dirsekleri geriye çekip sırtı sık.', 'Ağırlığı kontrollü bırak.'] }
+                        ]
+                    }
+                ],
+                'Biceps': [
+                    {
+                        sub: 'Pazu (Biceps Brachii)',
+                        items: [
+                            { gear: 'Dumbbell', name: 'Dumbbell Curl', note: 'Dirsekleri gövdeye sabitle, bileği yukarı doğru çevirerek kaldır.', steps: ['Omuzları sabit tut.', 'Avuç içini yukarı çevirerek kaldır.', 'Yavaşça başlangıç konumuna indir.'] },
+                            { gear: 'Dumbbell', name: 'Incline Dumbbell Curl', note: 'Eğimli sehpada biceps’i maksimum esneterek çalış.', steps: ['Sehpayı 45 dereceye ayarla.', 'Kolları tam sarkıtıp sadece ön kolu bük.', 'Tepe noktada sık.'] },
+                            { gear: 'Cable', name: 'Cable Curl', note: 'Kablo ile hareket boyunca kesintisiz gerilim sağla.', steps: ['Makarayı en alt seviyeye al.', 'Dirsekleri öne oynatmadan yukarı çek.', 'Yavaşça indir.'] },
+                            { gear: 'Makine', name: 'Machine Preacher Curl', note: 'Pazuyu tamamen izole etmek için üst kolları pede sabitle.', steps: ['Koltuk yüksekliğini koltuk altların pede oturacak şekilde ayarla.', 'Barı kontrollü şekilde kaldır.', 'Tam kilitlenmeden indir.'] }
+                        ]
+                    }
+                ],
+                'Triceps': [
+                    {
+                        sub: 'Arka Kol (Triceps)',
+                        items: [
+                            { gear: 'Cable', name: 'Triceps Rope Pushdown', note: 'Halatı aşağıda iki yana açıp arka kolu tam sık.', steps: ['Dirsekleri gövde yanında kilitle.', 'Aşağı inerken halatı dışa aç.', 'Kontrollü şekilde göğüs hizasına çık.'] },
+                            { gear: 'Cable', name: 'Overhead Cable Extension', note: 'Triceps uzun başını maksimum esneten baş üstü itiş.', steps: ['Makaradan arkanı dönüp öne adım at.', 'Dirsekleri baş yanında sabit tutarak ileri-yukarı it.', 'Ensede esnet.'] },
+                            { gear: 'Makine', name: 'Seated Dip Machine', note: 'Omuzları öne düşürmeden aşağı doğru güçlü itiş.', steps: ['Omuzları aşağıda tut.', 'Tutamaçları aşağı doğru it.', 'Yavaşça yukarı çık.'] }
+                        ]
+                    }
+                ],
+                'Ön Kol': [
+                    {
+                        sub: 'Brachioradialis & Bilek Kasları',
+                        items: [
+                            { gear: 'Dumbbell', name: 'Reverse Dumbbell Curl', note: 'Avuç içi yere bakacak şekilde kaldırarak brachioradialis kasını hedefle.', steps: ['Dumbbell’ları üstten (pronated) kavra.', 'Dirsekleri gövdeye sabit tut.', 'Kontrollü indirip kaldır.'] },
+                            { gear: 'Dumbbell', name: 'Dumbbell Wrist Curl', note: 'Ön kolları sehpaya yaslayıp sadece bilekleri yukarı bük.', steps: ['Ön kollarını uyluklara veya sehpaya daya.', 'Avuç içleri yukarı baksın.', 'Sadece bileğini yukarı büküp sık.'] },
+                            { gear: 'Dumbbell', name: 'Reverse Wrist Curl', note: 'Avuç içi aşağı bakacak şekilde bilek ekstansiyonu yap.', steps: ['Avuç içleri yere bakacak şekilde ön kolu sabitle.', 'Bileği yukarı doğru kaldır.', 'Yavaşça aşağı sal.'] },
+                            { gear: 'Dumbbell', name: "Farmer's Walk", note: 'Ağır dumbbell’larla dik yürüyerek kavrama ve ön kol gücünü artır.', steps: ['Omuzları geride, göğsü dik tut.', 'Ağırlıkları sıkıca kavrayıp kontrollü yürü.', 'Belini sağa sola yatırma.'] }
+                        ]
+                    }
+                ],
+                'Bacak': [
+                    {
+                        sub: 'Ön & Arka Bacak',
+                        items: [
+                            { gear: 'Makine', name: 'Leg Press', note: 'Ayakları omuz genişliğinde yerleştir, dizleri kilitlemeden it.', steps: ['Belini sehpaya tam yasla.', 'Ağırlığı kontrollü indir.', 'Topuklardan güç alarak it.'] },
+                            { gear: 'Makine', name: 'Seated Leg Curl', note: 'Arka bacağı (hamstring) oturarak izole şekilde çalıştır.', steps: ['Üst pedi dizinin biraz üstüne sabitle.', 'Topukları altına doğru çekip sık.', 'Yavaşça bırak.'] }
+                        ]
+                    }
+                ],
+                'Karın': [
+                    {
+                        sub: 'Core & Alt/Üst Karın',
+                        items: [
+                            { gear: 'Makine', name: 'Ab Crunch Machine', note: 'Gövdeyi sadece kalçadan değil, kaburgaları leğen kemiğine yaklaştırarak bük.', steps: ['Nefes vererek öne kıvrıl.', 'Karın kaslarını 1 sn sık.', 'Kontrollü şekilde geriye açıl.'] },
+                            { gear: 'Vücut Ağırlığı', name: 'Hanging Leg Raise', note: 'Asılı pozisyonda bacakları kontrollü yukarı çekerek alt karnı hedefle.', steps: ['Sallanmayı önlemek için gövdeyi sık.', 'Dizleri veya düz bacakları göğsüne çek.', 'Yavaşça aşağı indir.'] }
+                        ]
+                    }
+                ]
+            };
+
+            function renderExerciseDetail(subTitle, item) {
+                const gearEl = document.getElementById('ex-detail-gear');
+                const titleEl = document.getElementById('ex-detail-title');
+                const subEl = document.getElementById('ex-detail-sub');
+                const noteEl = document.getElementById('ex-detail-note');
+                const stepsEl = document.getElementById('ex-detail-steps');
+                const ytEl = document.getElementById('ex-detail-yt');
+
+                if (gearEl) gearEl.textContent = item.gear || 'REHBER';
+                if (titleEl) titleEl.textContent = item.name || '';
+                if (subEl) subEl.textContent = subTitle || '';
+                if (noteEl) noteEl.textContent = item.note || '';
+                if (stepsEl) stepsEl.innerHTML = (item.steps || []).map(s => `<li>${esc(s)}</li>`).join('');
+                if (ytEl) ytEl.href = `https://www.youtube.com/results?search_query=${encodeURIComponent((item.name || '') + ' proper form')}`;
+            }
+
+            function renderMuscleGuide() {
+                const pills = document.getElementById('muscle-pills');
+                const content = document.getElementById('muscle-guide-content');
+                if (!pills || !content) return;
+                const muscles = Object.keys(MUSCLE_GUIDE);
+
+                pills.innerHTML = muscles.map(m => `
+                    <button type="button" data-m="${esc(m)}" class="m-pill px-3.5 py-2 rounded-xl text-xs font-semibold transition ${
+                        m === activeMuscle ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-200 hover:bg-slate-700'
+                    }">${esc(m)}</button>
+                `).join('');
+
+                pills.querySelectorAll('.m-pill').forEach(btn => {
+                    btn.addEventListener('click', () => { activeMuscle = btn.dataset.m; renderMuscleGuide(); });
+                });
+
+                const blocks = MUSCLE_GUIDE[activeMuscle] || [];
+                content.innerHTML = blocks.map((b, bIdx) => `
+                    <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2.5">
+                        <div class="text-sm font-bold text-amber-300">${esc(b.sub)}</div>
+                        ${b.items.map((it, iIdx) => `
+                            <button type="button" data-b="${bIdx}" data-i="${iIdx}" class="guide-item-btn w-full text-left p-2.5 rounded-lg bg-slate-950/80 hover:bg-slate-800/90 border border-slate-800/80 transition">
+                                <div class="flex items-center gap-2">
+                                    <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-500/20 text-sky-300">${esc(it.gear)}</span>
+                                    <span class="text-xs font-semibold text-white">${esc(it.name)}</span>
+                                </div>
+                                <p class="text-[11px] text-slate-400 mt-1">${esc(it.note)}</p>
+                            </button>
+                        `).join('')}
+                    </div>
+                `).join('');
+
+                content.querySelectorAll('.guide-item-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const block = blocks[Number(btn.dataset.b)];
+                        const item = block?.items?.[Number(btn.dataset.i)];
+                        if (block && item) {
+                            renderExerciseDetail(block.sub, item);
+                            document.getElementById('exercise-detail-card')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                        }
+                    });
+                });
+
+                if (blocks[0]?.items?.[0]) {
+                    renderExerciseDetail(blocks[0].sub, blocks[0].items[0]);
+                }
+            }
+
+            // Giriş ekranı kontrolü
+            const intro = document.getElementById('lion-intro');
+            document.getElementById('btn-lion-seal')?.addEventListener('click', () => {
+                intro?.classList.add('unlocking');
+                setTimeout(() => intro?.classList.add('intro-exit'), 340);
+            });
+            document.getElementById('btn-replay-intro')?.addEventListener('click', () => {
+                intro?.classList.remove('unlocking', 'intro-exit');
+            });
+
+            function calcNavyBF(p) {
+                const h = Math.max(120, Number(p.height) || 170);
+                const neck = Math.max(20, Number(p.neck) || 35);
+                const waist = Math.max(neck + 2, Number(p.waist) || 85);
+                if (p.gender === 'female') {
+                    const hip = Math.max(60, Number(p.hip) || 95);
+                    const raw = 495 / (1.29579 - 0.35004 * Math.log10(waist + hip - neck) + 0.22100 * Math.log10(h)) - 450;
+                    return Math.max(10, Math.min(55, Number.isFinite(raw) ? raw : 26));
+                }
+                const raw = 495 / (1.0324 - 0.19077 * Math.log10(waist - neck) + 0.15456 * Math.log10(h)) - 450;
+                return Math.max(5, Math.min(45, Number.isFinite(raw) ? raw : 20));
+            }
+
+            function getTargets(state) {
+                const p = state.profile;
+                const age = Number(p.age) || 25;
+                const height = Number(p.height) || 170;
+                const weight = Number(p.weight) || 70;
+                const activity = Number(p.activity) || 1.55;
+                const bf = calcNavyBF(p);
+                const lbm = weight * (1 - bf / 100);
+                const bmr = (10 * weight) + (6.25 * height) - (5 * age) + (p.gender === 'female' ? -161 : 5);
+                const tdee = Math.round(bmr * activity);
+                const goal = p.goal || 'cut';
+                const autoKcal = goal === 'cut' ? Math.max(1300, tdee - 400) : goal === 'bulk' ? tdee + 300 : tdee;
+                const targetKcal = Number(p.targetKcal) > 0 ? Math.round(Number(p.targetKcal)) : autoKcal;
+                const proteinTarget = Math.round(lbm * (goal === 'cut' ? 2.2 : 2.0));
+                return { bf, lbm, tdee, targetKcal, proteinTarget, goal, age };
+            }
+
+            const UNIT_GRAMS = {
+                gram: 1,
+                adet: 100,
+                tabak: 200,
+                kase: 200,
+                tatli_kasigi: 10
+            };
+            const UNIT_LABELS = {
+                gram: 'gram',
+                adet: 'adet',
+                tabak: 'tabak',
+                kase: 'kase',
+                tatli_kasigi: 'tatlı kaşığı'
+            };
+            const FOOD_UNIT_OVERRIDE = {
+                whey: { adet: 30, kase: 30, tatli_kasigi: 10 },
+                egg: { adet: 55 },
+                banana: { adet: 120 },
+                olive: { tatli_kasigi: 5 },
+                rice: { tabak: 180, tatli_kasigi: 12 },
+                yogurt: { kase: 180, tatli_kasigi: 15 },
+                oats: { kase: 60, tatli_kasigi: 8 }
+            };
+
+            function getUnitGrams(foodId, unit) {
+                if (unit === 'gram') return 1;
+                return FOOD_UNIT_OVERRIDE[foodId]?.[unit] ?? UNIT_GRAMS[unit] ?? 100;
+            }
+
+            function renderFoodUnitHint() {
+                const hintEl = document.getElementById('food-unit-hint');
+                const selectEl = document.getElementById('food-select');
+                const amtEl = document.getElementById('food-amount');
+                const unitEl = document.getElementById('food-unit');
+                if (!hintEl || !selectEl || !amtEl || !unitEl) return;
+                const state = getState();
+                const f = state.foods.find(x => x.id === selectEl.value);
+                if (!f) { hintEl.textContent = ''; return; }
+                const amount = parseFloat(amtEl.value) || 0;
+                const unit = unitEl.value || 'gram';
+                const totalGrams = amount * getUnitGrams(f.id, unit);
+                const mult = totalGrams / 100;
+                hintEl.textContent = `Hesaplanan: ${totalGrams.toFixed(0)}g → ${Math.round(f.kcal * mult)} kcal · ${(f.p * mult).toFixed(1)}g P · ${(f.c * mult).toFixed(1)}g K · ${(f.f * mult).toFixed(1)}g Y`;
+            }
+
+            function renderEggButtons() {
+                const wrap = document.getElementById('egg-buttons');
+                if (!wrap) return;
+                wrap.innerHTML = '';
+                for (let i = 1; i <= 6; i++) {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.textContent = i;
+                    btn.className = `w-7 h-7 rounded-lg text-xs font-bold transition ${i === selectedEggCount ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`;
+                    btn.addEventListener('click', () => {
+                        selectedEggCount = i;
+                        renderEggButtons();
+                    });
+                    wrap.appendChild(btn);
+                }
+            }
+
+            function renderAll() {
+                const state = getState();
+                const sel = document.getElementById('profile-switcher');
+                if (sel) {
+                    sel.innerHTML = rootStore.profiles.map(pr => `<option value="${esc(pr.id)}" ${pr.id === state.id ? 'selected' : ''}>${esc(pr.profile.name || 'Profil')}</option>`).join('');
+                }
+
+                const p = state.profile;
+                document.getElementById('p-name').value = p.name || '';
+                document.getElementById('p-gender').value = p.gender || 'male';
+                document.getElementById('hip-wrap').classList.toggle('hidden', p.gender !== 'female');
+                document.getElementById('p-age').value = p.age;
+                document.getElementById('p-height').value = p.height;
+                document.getElementById('p-weight').value = p.weight;
+                document.getElementById('p-waist').value = p.waist;
+                document.getElementById('p-neck').value = p.neck;
+                document.getElementById('p-hip').value = p.hip ?? 95;
+                document.getElementById('p-arm').value = p.arm;
+                document.getElementById('p-target-weight').value = p.targetWeight ?? 70;
+                document.getElementById('p-target-kcal').value = p.targetKcal || '';
+                document.getElementById('calc-activity').value = String(p.activity || 1.55);
+                document.getElementById('calc-goal').value = p.goal || 'cut';
+
+                const t = getTargets(state);
+                document.getElementById('age-warning').classList.toggle('hidden', t.age >= 18);
+
+                const dateKey = state.activeLogDate || getTodayISO();
+                document.getElementById('log-date').value = dateKey;
+                const dayLog = state.logsByDate[dateKey] || [];
+                const tot = dayLog.reduce((a, i) => ({ kcal: a.kcal + (+i.kcal || 0), p: a.p + (+i.p || 0), c: a.c + (+i.c || 0), f: a.f + (+i.f || 0) }), { kcal: 0, p: 0, c: 0, f: 0 });
+
+                document.getElementById('kpi-bf').textContent = `${t.bf.toFixed(1)}%`;
+                document.getElementById('kpi-lbm').textContent = `${t.lbm.toFixed(1)} kg`;
+                document.getElementById('kpi-kcal').textContent = `${Math.round(tot.kcal)} / ${t.targetKcal}`;
+                document.getElementById('kpi-protein').textContent = `${Math.round(tot.p)} / ${t.proteinTarget} g`;
+                document.getElementById('kpi-carbs').textContent = `${Math.round(tot.c)} g`;
+                document.getElementById('kpi-fat').textContent = `${Math.round(tot.f)} g`;
+
+                document.getElementById('calc-result').innerHTML = `
+                    <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 text-center"><div class="text-[10px] text-slate-400">Günlük TDEE</div><div class="text-base font-extrabold text-white">${t.tdee} kcal</div></div>
+                    <div class="p-3 rounded-xl bg-sky-500/10 border border-sky-500/30 text-center"><div class="text-[10px] text-sky-300">Hedef Kalori</div><div class="text-base font-extrabold text-sky-200">${t.targetKcal} kcal</div></div>
+                    <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-center"><div class="text-[10px] text-emerald-300">Protein Hedefi</div><div class="text-base font-extrabold text-emerald-200">${t.proteinTarget} g</div></div>
+                `;
+
+                const list = state.measurements || [];
+                document.getElementById('measurement-count').textContent = `${list.length} kayıt`;
+                const chart = document.getElementById('progress-chart');
+                const hist = document.getElementById('measurement-history');
+                if (!list.length) {
+                    chart.innerHTML = '<div class="text-xs text-slate-500 text-center py-5">Henüz ölçü kaydı yok.</div>';
+                    hist.innerHTML = '';
+                } else {
+                    const W = 320, H = 110, pad = 20;
+                    const xAt = (i) => list.length === 1 ? W / 2 : pad + (i / (list.length - 1)) * (W - pad * 2);
+                    const drawLine = (key, color) => {
+                        const vals = list.map(m => +m[key] || 0);
+                        const min = Math.min(...vals), max = Math.max(...vals), span = Math.max(2, max - min);
+                        const yAt = (v) => H - pad - ((v - min) / span) * (H - pad * 2);
+                        const pts = vals.map((v, i) => `${xAt(i).toFixed(1)},${yAt(v).toFixed(1)}`).join(' ');
+                        return `<polyline fill="none" stroke="${color}" stroke-width="2" points="${pts}" />` +
+                            vals.map((v, i) => `<circle cx="${xAt(i).toFixed(1)}" cy="${yAt(v).toFixed(1)}" r="3" fill="${color}" />`).join('');
+                    };
+                    chart.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-28">${drawLine('weight', '#38bdf8')}${drawLine('waist', '#fbbf24')}${drawLine('bf', '#fb7185')}</svg>`;
+                    hist.innerHTML = list.slice().reverse().map((m) => `<div class="flex justify-between p-2 rounded-lg bg-slate-900/80 border border-slate-800"><span>${esc(m.date)}</span><span class="text-slate-400">${esc(m.weight)} kg · Bel ${esc(m.waist)} cm · %${esc(m.bf)}</span></div>`).join('');
+                }
+
+                const h = (state.dailyHabits[dateKey] ||= { waterMl: 0, supps: {} });
+                document.getElementById('water-display').textContent = `${((h.waterMl || 0) / 1000).toFixed(2)} L`;
+                document.querySelectorAll('.supp-btn').forEach(btn => {
+                    const on = !!h.supps[btn.dataset.supp];
+                    btn.className = on
+                        ? 'supp-btn px-2.5 py-1.5 rounded-lg border border-emerald-500/60 bg-emerald-500/20 text-emerald-300 font-semibold'
+                        : 'supp-btn px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-900 text-slate-300';
+                });
+
+                // Beslenme
+                renderEggButtons();
+                document.getElementById('meal-selector').innerHTML = MEALS.map(m => `<button type="button" data-meal="${esc(m)}" class="meal-pill px-2.5 py-1.5 rounded-lg text-xs font-semibold ${m === activeMeal ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-300'}">${esc(m)}</button>`).join('');
+                document.querySelectorAll('.meal-pill').forEach(b => b.onclick = () => { activeMeal = b.dataset.meal; renderAll(); });
+                const foodSel = document.getElementById('food-select');
+                const prevFood = foodSel.value;
+                foodSel.innerHTML = state.foods.map(f => `<option value="${esc(f.id)}">${esc(f.name)} (100g: ${Math.round(f.kcal)} kcal)</option>`).join('');
+                if (prevFood && state.foods.some(f => f.id === prevFood)) foodSel.value = prevFood;
+                renderFoodUnitHint();
+                const logWrap = document.getElementById('daily-log-list');
+                if (!dayLog.length) {
+                    logWrap.innerHTML = '<div class="text-slate-500">Bu tarih için kayıt yok.</div>';
+                } else {
+                    logWrap.innerHTML = `<table class="w-full text-left border-collapse"><thead><tr class="border-b border-slate-800 text-slate-400"><th class="py-1.5">Öğün / Besin</th><th class="text-right">P</th><th class="text-right">K</th><th class="text-right">Y</th><th class="text-right">Kcal</th><th class="no-print"></th></tr></thead><tbody>${
+                        dayLog.map((it, idx) => `<tr class="border-b border-slate-800/50"><td class="py-1.5"><span class="text-amber-300 font-semibold">[${esc(it.meal || '-')}]</span> ${esc(it.name)}</td><td class="text-right">${(+it.p || 0).toFixed(1)}</td><td class="text-right">${(+it.c || 0).toFixed(1)}</td><td class="text-right">${(+it.f || 0).toFixed(1)}</td><td class="text-right font-bold text-emerald-300">${Math.round(+it.kcal || 0)}</td><td class="text-right no-print"><button data-del-log="${idx}" class="text-rose-400 text-[11px]">Sil</button></td></tr>`).join('')
+                    }</tbody></table>`;
+                    logWrap.querySelectorAll('[data-del-log]').forEach(btn => btn.onclick = () => {
+                        state.logsByDate[dateKey].splice(Number(btn.dataset.delLog), 1);
+                        saveStore(); renderAll();
+                    });
+                }
+
+                document.getElementById('wo-date').value = document.getElementById('wo-date').value || getTodayISO();
+                document.getElementById('plan-a').value = state.plans.A || '';
+                document.getElementById('plan-b').value = state.plans.B || '';
+                const wh = document.getElementById('workout-history');
+                wh.innerHTML = state.workouts.length
+                    ? state.workouts.map((w, i) => `<div class="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800 flex justify-between gap-2"><div><div class="font-semibold text-white">${esc(w.date)} · ${esc(w.day)} (Program ${esc(w.plan)})</div><div class="text-[11px] text-slate-400 whitespace-pre-line mt-0.5">${esc(w.text)}</div></div><button data-del-wo="${i}" class="text-rose-400 text-[11px] self-start">Sil</button></div>`).join('')
+                    : '<div class="text-slate-500">Henüz antrenman kaydı yok.</div>';
+                wh.querySelectorAll('[data-del-wo]').forEach(btn => btn.onclick = () => {
+                    state.workouts.splice(Number(btn.dataset.delWo), 1);
+                    saveStore(); renderAll();
+                });
+
+                renderMuscleGuide();
+            }
+
+            const setTab = (key) => {
+                ['dashboard', 'nutrition', 'workout'].forEach(k => {
+                    document.getElementById('view-' + k).classList.toggle('hidden', k !== key);
+                    document.getElementById('tab-' + k).className = k === key
+                        ? 'px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sky-500 text-slate-950 transition'
+                        : 'px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition';
+                });
+            };
+            document.getElementById('tab-dashboard').onclick = () => setTab('dashboard');
+            document.getElementById('tab-nutrition').onclick = () => setTab('nutrition');
+            document.getElementById('tab-workout').onclick = () => setTab('workout');
+            document.getElementById('btn-toggle-tools').onclick = () => document.getElementById('tools-drawer').classList.toggle('hidden');
+
+            document.getElementById('profile-switcher').onchange = (e) => { rootStore.activeId = e.target.value; saveStore(); renderAll(); };
+            document.getElementById('btn-new-profile').onclick = () => {
+                const name = prompt('Yeni profil adı:');
+                if (!name || !name.trim()) return;
+                const np = emptyProfileData(name.trim());
+                rootStore.profiles.push(np);
+                rootStore.activeId = np.id;
+                saveStore(); renderAll(); showToast('Yeni profil oluşturuldu.');
+            };
+            document.getElementById('btn-del-profile').onclick = () => {
+                if (rootStore.profiles.length <= 1) return showToast('En az 1 profil kalmalı.');
+                const cur = getState();
+                if (!confirm(`"${cur.profile.name}" profili ve tüm kayıtları silinsin mi?`)) return;
+                rootStore.profiles = rootStore.profiles.filter(x => x.id !== cur.id);
+                rootStore.activeId = rootStore.profiles[0].id;
+                saveStore(); renderAll(); showToast('Profil silindi.');
+            };
+            document.getElementById('p-gender').onchange = (e) => document.getElementById('hip-wrap').classList.toggle('hidden', e.target.value !== 'female');
+            document.getElementById('btn-save-profile').onclick = () => {
+                const s = getState();
+                s.profile = {
+                    ...s.profile,
+                    name: document.getElementById('p-name').value.trim() || 'Sporcu',
+                    gender: document.getElementById('p-gender').value,
+                    age: Number(document.getElementById('p-age').value) || 25,
+                    height: Number(document.getElementById('p-height').value) || 170,
+                    weight: Number(document.getElementById('p-weight').value) || 70,
+                    waist: Number(document.getElementById('p-waist').value) || 85,
+                    neck: Number(document.getElementById('p-neck').value) || 37,
+                    hip: Number(document.getElementById('p-hip').value) || 95,
+                    arm: Number(document.getElementById('p-arm').value) || 34,
+                    targetWeight: Number(document.getElementById('p-target-weight').value) || 70,
+                    targetKcal: document.getElementById('p-target-kcal').value.trim()
+                };
+                s.measurements.push({ date: getTodayISO(), weight: s.profile.weight, waist: s.profile.waist, bf: Number(calcNavyBF(s.profile).toFixed(1)) });
+                saveStore(); renderAll(); showToast('Profil ve ölçüler kaydedildi.');
+            };
+            document.getElementById('btn-calc-tdee').onclick = () => {
+                const s = getState();
+                s.profile.activity = Number(document.getElementById('calc-activity').value) || 1.55;
+                s.profile.goal = document.getElementById('calc-goal').value || 'cut';
+                saveStore(); renderAll(); showToast('Hedefler güncellendi.');
+            };
+
+            document.getElementById('btn-water-add').onclick = () => {
+                const s = getState(), d = s.activeLogDate || getTodayISO();
+                (s.dailyHabits[d] ||= { waterMl: 0, supps: {} }).waterMl += 250;
+                saveStore(); renderAll();
+            };
+            document.getElementById('btn-water-sub').onclick = () => {
+                const s = getState(), d = s.activeLogDate || getTodayISO();
+                const h = (s.dailyHabits[d] ||= { waterMl: 0, supps: {} });
+                h.waterMl = Math.max(0, h.waterMl - 250);
+                saveStore(); renderAll();
+            };
+            document.querySelectorAll('.supp-btn').forEach(b => b.onclick = () => {
+                const s = getState(), d = s.activeLogDate || getTodayISO();
+                const h = (s.dailyHabits[d] ||= { waterMl: 0, supps: {} });
+                h.supps[b.dataset.supp] = !h.supps[b.dataset.supp];
+                saveStore(); renderAll();
+            });
+            document.getElementById('btn-log-today').onclick = () => { getState().activeLogDate = getTodayISO(); saveStore(); renderAll(); };
+            document.getElementById('log-date').onchange = (e) => { getState().activeLogDate = e.target.value || getTodayISO(); saveStore(); renderAll(); };
+            document.getElementById('btn-add-eggs').onclick = () => {
+                const s = getState(), d = s.activeLogDate || getTodayISO();
+                (s.logsByDate[d] ||= []).push({ name: `Tam Yumurta (${selectedEggCount} adet)`, meal: activeMeal, kcal: 78 * selectedEggCount, p: 6.3 * selectedEggCount, c: 0.6 * selectedEggCount, f: 5.3 * selectedEggCount });
+                saveStore(); renderAll(); showToast(`${selectedEggCount} tam yumurta eklendi.`);
+            };
+            document.getElementById('btn-add-egg-whites').onclick = () => {
+                const s = getState(), d = s.activeLogDate || getTodayISO();
+                (s.logsByDate[d] ||= []).push({ name: `Yumurta Beyazı (${selectedEggCount} adet)`, meal: activeMeal, kcal: 17 * selectedEggCount, p: 3.6 * selectedEggCount, c: 0.2 * selectedEggCount, f: 0.1 * selectedEggCount });
+                saveStore(); renderAll(); showToast(`${selectedEggCount} yumurta beyazı eklendi.`);
+            };
+            document.getElementById('food-select').onchange = renderFoodUnitHint;
+            document.getElementById('food-amount').oninput = renderFoodUnitHint;
+            document.getElementById('food-unit').onchange = renderFoodUnitHint;
+            document.getElementById('btn-add-selected-food').onclick = () => {
+                const s = getState(), d = s.activeLogDate || getTodayISO();
+                const f = s.foods.find(x => x.id === document.getElementById('food-select').value);
+                const amount = parseFloat(document.getElementById('food-amount').value) || 0;
+                const unit = document.getElementById('food-unit').value || 'gram';
+                if (!f || amount <= 0) return showToast('Geçerli besin ve miktar gir.');
+                const totalGrams = amount * getUnitGrams(f.id, unit);
+                const m = totalGrams / 100;
+                const uLabel = UNIT_LABELS[unit] || unit;
+                (s.logsByDate[d] ||= []).push({
+                    name: `${f.name} (${amount} ${uLabel}${unit === 'gram' ? '' : ` ≈ ${Math.round(totalGrams)}g`})`,
+                    meal: activeMeal,
+                    kcal: f.kcal * m,
+                    p: f.p * m,
+                    c: f.c * m,
+                    f: f.f * m
+                });
+                saveStore(); renderAll(); showToast(`${f.name} eklendi.`);
+            };
+            document.getElementById('custom-food-form').onsubmit = (e) => {
+                e.preventDefault();
+                const s = getState();
+                s.foods.unshift({ id: 'c_' + Date.now(), name: document.getElementById('cf-name').value.trim(), kcal: +document.getElementById('cf-kcal').value || 0, p: +document.getElementById('cf-p').value || 0, c: +document.getElementById('cf-c').value || 0, f: 0 });
+                e.target.reset(); saveStore(); renderAll(); showToast('Özel besin eklendi.');
+            };
+            document.getElementById('btn-clear-log').onclick = () => {
+                const s = getState();
+                s.logsByDate[s.activeLogDate || getTodayISO()] = [];
+                saveStore(); renderAll();
+            };
+
+            document.getElementById('btn-save-plans').onclick = () => {
+                const s = getState();
+                s.plans.A = document.getElementById('plan-a').value.trim();
+                s.plans.B = document.getElementById('plan-b').value.trim();
+                saveStore(); showToast('Program şablonları kaydedildi.');
+            };
+            document.getElementById('btn-save-workout').onclick = () => {
+                const s = getState();
+                const text = document.getElementById('wo-text').value.trim();
+                if (!text) return showToast('Antrenman içeriği yaz.');
+                s.workouts.unshift({
+                    date: document.getElementById('wo-date').value || getTodayISO(),
+                    day: document.getElementById('wo-day').value,
+                    plan: document.getElementById('wo-plan').value,
+                    text
+                });
+                document.getElementById('wo-text').value = '';
+                saveStore(); renderAll(); showToast('Antrenman kaydedildi.');
+            };
+
+            let timerTotal = 90, timerLeft = 90, timerEndAt = 0, timerId = null;
+            const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+            const drawTimer = () => { document.getElementById('timer-display').textContent = fmt(Math.max(0, timerLeft)); };
+            document.querySelectorAll('.timer-preset').forEach(b => b.onclick = () => {
+                clearInterval(timerId); timerId = null;
+                timerTotal = +b.dataset.timer || 90; timerLeft = timerTotal;
+                document.getElementById('timer-label').textContent = b.dataset.label || 'Hazır';
+                document.getElementById('btn-timer-start').textContent = 'Başlat';
+                drawTimer();
+            });
+            document.getElementById('btn-timer-start').onclick = () => {
+                if (timerId) {
+                    clearInterval(timerId); timerId = null;
+                    timerLeft = Math.max(0, Math.ceil((timerEndAt - Date.now()) / 1000));
+                    document.getElementById('btn-timer-start').textContent = 'Devam';
+                    document.getElementById('timer-label').textContent = 'Duraklatıldı';
+                    drawTimer(); return;
+                }
+                if (timerLeft <= 0) timerLeft = timerTotal;
+                timerEndAt = Date.now() + timerLeft * 1000;
+                document.getElementById('btn-timer-start').textContent = 'Durdur';
+                document.getElementById('timer-label').textContent = 'Çalışıyor…';
+                timerId = setInterval(() => {
+                    timerLeft = Math.max(0, Math.ceil((timerEndAt - Date.now()) / 1000));
+                    drawTimer();
+                    if (timerLeft <= 0) {
+                        clearInterval(timerId); timerId = null;
+                        document.getElementById('btn-timer-start').textContent = 'Başlat';
+                        document.getElementById('timer-label').textContent = 'Süre doldu!';
+                        showToast('Süre doldu!');
+                    }
+                }, 250);
+            };
+            document.getElementById('btn-timer-reset').onclick = () => {
+                clearInterval(timerId); timerId = null; timerLeft = timerTotal;
+                document.getElementById('btn-timer-start').textContent = 'Başlat';
+                document.getElementById('timer-label').textContent = 'Hazır';
+                drawTimer();
+            };
+
+            document.getElementById('btn-export').onclick = () => {
+                const blob = new Blob([JSON.stringify(rootStore, null, 2)], { type: 'application/json' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = `lw_sport_yedek_${getTodayISO()}.json`;
+                a.click();
+                URL.revokeObjectURL(a.href);
+                showToast('Yedek indirildi.');
+            };
+            document.getElementById('input-import').onchange = (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                    try {
+                        const data = JSON.parse(String(reader.result));
+                        if (!data || !Array.isArray(data.profiles) || !data.profiles.length) throw new Error('Geçersiz');
+                        if (!confirm('Mevcut verilerin üzerine bu yedek yüklensin mi?')) return;
+                        rootStore = data;
+                        saveStore(); renderAll(); showToast('Yedek başarıyla yüklendi.');
+                    } catch (_) {
+                        showToast('Hata: Geçersiz veya bozuk JSON dosyası.');
+                    }
+                };
+                reader.readAsText(file);
+                e.target.value = '';
+            };
+
+            document.getElementById('btn-print-report').onclick = () => {
+                const s = getState(), t = getTargets(s), d = s.activeLogDate || getTodayISO();
+                const log = s.logsByDate[d] || [];
+                const tot = log.reduce((a, i) => ({ kcal: a.kcal + (+i.kcal || 0), p: a.p + (+i.p || 0) }), { kcal: 0, p: 0 });
+                const html = `<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"/><title>LW Sport Rapor (${esc(d)})</title><style>body{font-family:Arial,sans-serif;padding:24px;color:#0f172a}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border-bottom:1px solid #cbd5e1;padding:6px;text-align:left}</style></head><body><h1>LW Sport — ${esc(s.profile.name)}</h1><p>Tarih: ${esc(d)} · Hedef Kalori: ${t.targetKcal} kcal · Protein: ${t.proteinTarget} g · Alınan: ${Math.round(tot.kcal)} kcal / ${Math.round(tot.p)} g P</p><table><thead><tr><th>Öğün</th><th>Besin</th><th>Kcal</th></tr></thead><tbody>${log.map(i => `<tr><td>${esc(i.meal || '-')}</td><td>${esc(i.name)}</td><td>${Math.round(+i.kcal || 0)}</td></tr>`).join('')}</tbody></table></body></html>`;
+                const w = window.open('', '_blank', 'width=800,height=650');
+                if (w) { w.document.write(html); w.document.close(); setTimeout(() => w.print(), 250); }
+                else window.print();
+            };
+
+            renderAll();
+
+            // PWA Service Worker Kaydı (GitHub Pages Uyumlu)
+            if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            }
+        })();
+    </script>
+</body>
+</html>
