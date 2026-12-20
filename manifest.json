@@ -1,0 +1,25 @@
+{
+  "name": "LW Sport — Lionsway Performance System",
+  "short_name": "LW Sport",
+  "description": "Train · Track · Improve. Çok profilli beslenme, vücut analizi ve antrenman takip paneli.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#05080f",
+  "theme_color": "#05080f",
+  "icons": [
+    {
+      "src": "./Gemini_Generated_Image_7a7d4ab53f72e6c2.jpeg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./Gemini_Generated_Image_7a7d4ab53f72e6c2.jpeg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
